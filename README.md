@@ -61,7 +61,7 @@ Webhook: Razorpay Dashboard → Webhooks → `https://www.abtalks.in/api/razorpa
 
 `/admin` lists Studio bookings and guest suggestions, with status changes and team notes. Sign-in is by a 6-digit code emailed to addresses in `ADMIN_EMAILS`; the session lasts 7 days.
 
-Emails go through ABT-Mailer from `no-reply@mail.abtalks.in`, replies to `team@abtalks.in`:
+Emails go through ABTalks' own ABT-Mailer (`https://abt-mailer.vercel.app`) from `team@abtalks.in` (override with `MAIL_FROM_EMAIL`), replies to `team@abtalks.in`:
 - booking confirmed (customer) and new booking (team), when a payment is verified
 - reminder (customer), the day before the session, by the daily job `/api/cron/daily` at 6 PM India time
 - thank-you (suggester) and new suggestion (team), when the guest form is sent

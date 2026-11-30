@@ -5,7 +5,8 @@ import {createHmac} from 'node:crypto';
 
 export const STUDIO_ADDRESS='Crossing Republik, Ghaziabad';
 export const TEAM_REPLY_TO='team@abtalks.in';
-const FROM={email:'no-reply@mail.abtalks.in',name:'ABTalks'};
+/** Sender: team@abtalks.in unless MAIL_FROM_EMAIL says otherwise. Its domain must be verified in the mailer's SES. */
+const from=()=>({email:process.env.MAIL_FROM_EMAIL||TEAM_REPLY_TO,name:process.env.MAIL_FROM_NAME||'ABTalks'});
 
 /** Who gets team alerts: TEAM_ALERT_EMAILS (comma separated), or team@abtalks.in. */
 export function teamEmails(env=process.env){
@@ -27,7 +28,7 @@ export async function sendMail(m){
     content:{subject:m.subject,html:m.html,text:m.text},
     category:m.essential?'TRANSACTIONAL_ESSENTIAL':'TRANSACTIONAL_NONESSENTIAL',
     ...(m.sensitive?{sensitive:true}:{}),
-    overrides:{fromEmail:FROM.email,fromName:FROM.name,replyTo:TEAM_REPLY_TO}
+    overrides:{fromEmail:from().email,fromName:from().name,replyTo:TEAM_REPLY_TO}
   });
   const ts=Math.floor(Date.now()/1000).toString();
   const sig=createHmac('sha256',secret).update(`${ts}.${body}`).digest('hex');
