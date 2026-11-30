@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ABTalks Studio</title>
 <meta name="description" content="ABTalks Studio: a private podcast studio with two sets, a 3-camera Sony setup and Shure microphones. Open 9 AM to 10 PM, every day. Reserve from Rs 999.">
-<link rel="preload" as="image" href="images/set1-wide.jpg">
+<link rel="preload" as="image" href="/studio/images/set1-wide.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&family=Permanent+Marker&display=swap" rel="stylesheet">
@@ -115,13 +115,13 @@ nav .btn{min-height:44px;padding:0 22px}
 .dc{position:absolute;opacity:0;will-change:transform}
 .dc .f{position:relative;overflow:hidden;border:1px solid rgba(239,232,220,.3);background:#1a1512 center/cover no-repeat;box-shadow:0 30px 70px rgba(0,0,0,.65)}
 .dc label{display:block;margin-top:8px;font:600 11px Manrope,sans-serif;letter-spacing:.14em;color:var(--gold);text-shadow:0 1px 8px #000;white-space:nowrap}
-.d-player{left:45vw;top:50%;width:44vw;margin-top:-13.5vw}.d-player .f{aspect-ratio:16/9;background-image:url(images/set1-wide.jpg);background-position:50% 40%}
-.d-thumb{left:40vw;top:13vh;width:19vw}.d-thumb .f{aspect-ratio:16/9;background-image:url(images/set1-alt.jpg)}
-.d-teaser{left:41vw;bottom:8vh;width:22vw}.d-teaser .f{aspect-ratio:2.39;background-image:url(images/set1-wide.jpg);background-position:50% 36%}
+.d-player{left:45vw;top:50%;width:44vw;margin-top:-13.5vw}.d-player .f{aspect-ratio:16/9;background-image:url(/studio/images/set1-wide.jpg);background-position:50% 40%}
+.d-thumb{left:40vw;top:13vh;width:19vw}.d-thumb .f{aspect-ratio:16/9;background-image:url(/studio/images/set1-alt.jpg)}
+.d-teaser{left:41vw;bottom:8vh;width:22vw}.d-teaser .f{aspect-ratio:2.39;background-image:url(/studio/images/set1-wide.jpg);background-position:50% 36%}
 .d-reel{width:8.6vw}.d-reel .f{aspect-ratio:9/16;border-radius:8px;background-size:auto 100%}
-.d-r1{right:20vw;top:11vh}.d-r1 .f{background-image:url(images/set1-wide.jpg);background-position:2% 50%}
-.d-r2{right:3.5vw;top:15vh}.d-r2 .f{background-image:url(images/set1-detail.jpg);background-position:42% 50%}
-.d-r3{right:9vw;bottom:5vh}.d-r3 .f{background-image:url(images/set2-lounge.jpg);background-position:30% 50%}
+.d-r1{right:20vw;top:11vh}.d-r1 .f{background-image:url(/studio/images/set1-wide.jpg);background-position:2% 50%}
+.d-r2{right:3.5vw;top:15vh}.d-r2 .f{background-image:url(/studio/images/set1-detail.jpg);background-position:42% 50%}
+.d-r3{right:9vw;bottom:5vh}.d-r3 .f{background-image:url(/studio/images/set2-lounge.jpg);background-position:30% 50%}
 .f .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent 55%)}
 .thumbtx{position:absolute;left:7%;bottom:9%;font:600 clamp(15px,1.9vw,28px)/1 "Cormorant Garamond",serif;color:#FFF6E6}
 .thumbtx small{display:block;font:600 9px Manrope,sans-serif;color:var(--amber);margin-bottom:5px;letter-spacing:.14em}
@@ -251,7 +251,15 @@ nav .btn{min-height:44px;padding:0 22px}
 .opt span{color:var(--mute)}
 .opt[aria-pressed=true]{border-color:var(--gold);background:rgba(205,182,142,.07)}
 #cal{min-height:220px}
-#cal .calendly-inline-widget{min-width:280px;height:700px}
+.slots button:disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through}
+.who[hidden],#payBtn[hidden]{display:none}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+.who label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.who input{min-height:48px;padding:0 14px;border-radius:2px;border:1px solid var(--line);background:transparent;color:var(--ink);font:400 15px Manrope,sans-serif}
+.who input:focus{outline:none;border-color:var(--gold)}
+.who input[aria-invalid=true]{border-color:#d98b7a}
+.confirmed{padding:28px;border:1px solid var(--gold);background:rgba(205,182,142,.07)}
+.confirmed h3{font-size:30px;margin-bottom:10px}
 .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;scrollbar-width:thin}
 .days button{flex:none;scroll-snap-align:start;min-width:66px;min-height:64px;border-radius:2px;border:1px solid var(--line);background:transparent;color:var(--mute);font:500 12px Manrope,sans-serif;cursor:pointer;line-height:1.3}
 .days button b{display:block;font:500 24px "Cormorant Garamond",serif;color:var(--ink)}
@@ -286,7 +294,7 @@ summary::after{content:"+";color:var(--gold);font-family:Manrope,sans-serif;font
 details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--mute);margin-top:12px;max-width:62ch;font-size:15px}
 .closing{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:120px 22px}
-.closing .bgimg{position:absolute;inset:-12% 0;background:url(images/set1-wide.jpg) 50% 40%/cover;filter:brightness(.26) saturate(.9);will-change:transform}
+.closing .bgimg{position:absolute;inset:-12% 0;background:url(/studio/images/set1-wide.jpg) 50% 40%/cover;filter:brightness(.26) saturate(.9);will-change:transform}
 .closing::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(8,7,6,.85) 100%)}
 .closing .in{position:relative;z-index:2;max-width:820px}
 .closing h2{font-size:clamp(44px,6vw,92px)}
@@ -325,8 +333,8 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:2
 <main id="top">
 <section class="story" id="story" aria-label="A session at ABTalks Studio">
   <div class="pin" id="pin">
-    <div class="camw" id="dimw"><img class="shot" src="images/set1-wide.jpg" alt=""></div>
-    <div class="camw" id="litw"><img class="shot" id="mainShot" src="images/set1-wide.jpg" alt="ABTalks Studio Set One: two chairs at a table with two microphones in front of a walnut wall with a glowing podcast sign"></div>
+    <div class="camw" id="dimw"><img class="shot" src="/studio/images/set1-wide.jpg" alt=""></div>
+    <div class="camw" id="litw"><img class="shot" id="mainShot" src="/studio/images/set1-wide.jpg" alt="ABTalks Studio Set One: two chairs at a table with two microphones in front of a walnut wall with a glowing podcast sign"></div>
     <div class="redt" id="redt"></div>
     <div class="grade"></div><div class="grain"></div>
     <div id="dust" aria-hidden="true"></div>
@@ -419,18 +427,18 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:2
     <p class="lead">Two rooms, each with its own character and the full camera and sound setup. Two shows can record at the same time.</p>
   </div>
   <article class="setA" data-r>
-    <div class="fig"><img src="images/set1-wide.jpg" alt="Set One: a table with two chairs and two boom microphones in front of a walnut slat wall with a backlit podcast sign, shelves, plants and a patterned rug" loading="lazy">
+    <div class="fig"><img src="/studio/images/set1-wide.jpg" alt="Set One: a table with two chairs and two boom microphones in front of a walnut slat wall with a backlit podcast sign, shelves, plants and a patterned rug" loading="lazy">
       <button class="hs" type="button" style="left:43.5%;top:38.5%" aria-label="Shure microphones"><span>Shure microphones</span></button>
       <button class="hs" type="button" style="left:75.5%;top:37%" aria-label="Warm studio lighting"><span>Warm studio lighting</span></button>
       <button class="hs" type="button" style="left:22%;top:50%" aria-label="Host seat"><span>Host seat</span></button>
       <button class="hs" type="button" style="left:85%;top:52%" aria-label="Guest seat"><span>Guest seat</span></button>
     </div>
-    <img class="inset" id="inset" src="images/set1-detail.jpg" alt="Close view of the Set One table with a microphone, a mug and a plant" loading="lazy">
+    <img class="inset" id="inset" src="/studio/images/set1-detail.jpg" alt="Close view of the Set One table with a microphone, a mug and a plant" loading="lazy">
     <div class="setcap"><div><h3>Set One, the table</h3><p>Face to face across the table, with a walnut wall and a backlit sign behind you. Tap the dots to look around.</p></div>
       <a class="btn solid" href="#book" data-set="1">Reserve Set One <span class="ar">→</span></a></div>
   </article>
   <article class="setB" data-r>
-    <div class="fig"><img src="images/set2-lounge.jpg" alt="Set Two: a teal velvet wingback armchair beside a warm floor lamp and a microphone, in front of a walnut wall" loading="lazy"></div>
+    <div class="fig"><img src="/studio/images/set2-lounge.jpg" alt="Set Two: a teal velvet wingback armchair beside a warm floor lamp and a microphone, in front of a walnut wall" loading="lazy"></div>
     <div><div class="rule"></div><h3 style="font-size:clamp(32px,3.4vw,46px)">Set Two, the lounge</h3>
       <p>A teal wingback armchair, a warm lamp and a microphone within reach. Made for slower, closer conversations.</p>
       <a class="btn solid" href="#book" data-set="2">Reserve Set Two <span class="ar">→</span></a></div>
@@ -448,9 +456,14 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:2
       <div class="step" id="setStep"><h3><i>ii.</i>Choose a set</h3><div class="opts" id="setOpts"></div></div>
       <div class="step"><h3><i id="n3">iii.</i>Choose a date and time</h3><div id="cal"></div></div>
       <div class="step off" id="payStep"><h3><i id="n4">iv.</i>Confirm and pay</h3>
-        <p class="lead" style="font-size:15px">Pay securely by UPI, card or net banking. A receipt and calendar invitation follow by email.</p>
-        <div style="margin-top:22px"><a class="btn solid" id="payBtn" href="#book" aria-disabled="true">Pay</a></div>
-        <p class="note" id="payNote"></p>
+        <p class="lead" style="font-size:15px">Pay securely by UPI, card or net banking. Your receipt follows by email.</p>
+        <form id="who" class="who" novalidate>
+          <label>Name<input name="name" autocomplete="name" required maxlength="80"></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+          <label>Phone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="16" placeholder="10-digit mobile"></label>
+        </form>
+        <div style="margin-top:22px"><button class="btn solid" id="payBtn" type="button" aria-disabled="true">Pay</button></div>
+        <p class="note" id="payNote" role="status"></p>
       </div>
     </div>
     <aside class="sum" aria-live="polite">
@@ -516,11 +529,8 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:2
 {
 /* ===== Edit these to go live ===== */
 const CONFIG={
-  address:"Crossing Republik, Ghaziabad",
-  /* Calendly scheduling links, one per package and set (Calendly > Event type > Copy link) */
-  calendly:{"record-1":"","record-2":"","full-1":"","full-2":"","office":""},
-  /* Razorpay Payment Page or Payment Link URLs, one per package */
-  pay:{record:"",full:"",office:""}
+  address:"Crossing Republik, Ghaziabad"
+  /* Payments run through Razorpay via /api/studio; prices are checked on the server */
 };
 /* ================================== */
 const PKGS={
@@ -703,6 +713,26 @@ function start(){if(document.body.classList.contains("ready"))return;document.bo
 page();requestAnimationFrame(loop);
 
 /* ---------- booking ---------- */
+/* Live availability comes from /api/studio/slots; the server re-checks price and time before taking payment. */
+const IST=330*60000,HOLD_MS=14*60000;
+let avail=null,busyLoad=null,day=0,pick=null,paying=false,held=null,booked=false,rzpLoad=null;
+const istDate=t=>new Date(t+IST).toISOString().slice(0,10);
+const at=(date,h)=>Date.parse(`${date}T${String(h).padStart(2,"0")}:00:00+05:30`);
+const hourLabel=h=>(h%12||12)+":00 "+(h<12?"AM":"PM");
+const dayLabel=(d,o)=>new Date(d+"T12:00:00+05:30").toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",...o});
+const room=()=>st.pkg==="office"?"office":"set-"+st.set;
+const note=t=>{$("payNote").textContent=t};
+function loadBusy(force){
+  if(busyLoad&&!force)return busyLoad;
+  busyLoad=fetch("/api/studio/slots",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(new Error("slots")))
+    .then(d=>(avail={...d,busy:d.busy.map(b=>({r:b.resource,s:Date.parse(b.starts_at),e:Date.parse(b.ends_at)}))}))
+    .catch(e=>{busyLoad=null;throw e});
+  return busyLoad;
+}
+function free(date,h1,h2){
+  const s=at(date,h1),e=at(date,h2),r=room();
+  return s>Date.now()+30*60000&&!avail.busy.some(b=>b.r===r&&b.s<e&&b.e>s);
+}
 function opts(){
   $("pkgOpts").innerHTML=Object.entries(PKGS).map(([k,p])=>`<button class="opt" type="button" data-p="${k}" aria-pressed="${st.pkg===k}"><b>${p.name}</b><span>${inr(p.price)} · ${p.blurb}</span></button>`).join("");
   $("setOpts").innerHTML=[["1","One, the table"],["2","Two, the lounge"]].map(([s,w])=>`<button class="opt" type="button" data-s="${s}" aria-pressed="${st.set===s}"><b>Set ${w}</b><span>Three cameras, full sound</span></button>`).join("");
@@ -714,53 +744,94 @@ function summary(){
   $("sPkg").textContent=p.name;$("sSet").textContent=st.set==="1"?"Set One":"Set Two";
   $("sDur").textContent=office?"Full day":p.hours+(p.hours>1?" hours":" hour");
   $("sWhen").textContent=st.when||"Not chosen";$("sTot").textContent=inr(p.price);
-  const link=CONFIG.pay[st.pkg],ready=!!st.when,b=$("payBtn");
-  b.textContent="Pay "+inr(p.price);
-  $("payStep").classList.toggle("off",!ready);
-  if(ready&&link){b.href=link;b.target="_blank";b.rel="noopener";b.removeAttribute("aria-disabled");$("payNote").textContent="Opens a secure payment page in a new tab."}
-  else{b.href="#book";b.removeAttribute("target");b.setAttribute("aria-disabled","true");$("payNote").textContent=ready?"Payment link not added yet: set CONFIG.pay."+st.pkg+" in the page script.":"Choose a date and time first."}
+  const ready=!!pick&&!booked,b=$("payBtn");
+  b.textContent=paying?"Please wait…":"Pay "+inr(p.price);
+  b.setAttribute("aria-disabled",String(!ready||paying));
+  $("payStep").classList.toggle("off",!pick&&!booked);
+  if(!paying&&!booked)note(pick?"Secure checkout by Razorpay. Your time is held for 15 minutes while you pay.":"Choose a date and time first.");
   $("done").style.display=ready?"block":"none";
 }
-let calLoaded=null;
-function loadCalendly(){
-  if(calLoaded)return calLoaded;
-  calLoaded=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://assets.calendly.com/assets/external/widget.js";s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s);setTimeout(no,6000)});
-  return calLoaded;
-}
-function preview(){
-  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
-  let day=0;const office=st.pkg==="office",last=office?9:22-PKGS[st.pkg].hours;
-  const draw=()=>{
-    const d=days[day];
-    const slots=office?["9:00 AM to 10:00 PM"]:[...Array(last-8)].map((_,i)=>{const h=9+i;return (h%12||12)+":00 "+(h<12?"AM":"PM")});
-    $("cal").innerHTML=`<div class="days">${days.map((x,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===day}">${x.toLocaleDateString("en-IN",{weekday:"short"})}<b>${x.getDate()}</b></button>`).join("")}</div>
-      <div class="slots">${slots.map(t=>`<button type="button" data-t="${t}" aria-pressed="false"${office?' style="grid-column:1/-1"':""}>${t}</button>`).join("")}</div>
-      <p class="note">Preview of the reservation calendar. Live availability from Calendly appears here once your Calendly link is added.</p>`;
-    $("cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{day=+b.dataset.d;st.when="";summary();draw()});
-    $("cal").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
-      $("cal").querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");
-      st.when=d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})+", "+b.dataset.t;summary()});
-  };
-  draw();
-}
 function calendar(){
-  st.when="";summary();
-  const key=st.pkg==="office"?"office":st.pkg+"-"+st.set,url=CONFIG.calendly[key];
-  if(!url){preview();return}
-  $("cal").innerHTML='<p class="note">Loading available times…</p>';
-  loadCalendly().then(()=>{
-    $("cal").innerHTML="";const box=document.createElement("div");box.className="calendly-inline-widget";$("cal").appendChild(box);
-    window.Calendly.initInlineWidget({url:url+(url.includes("?")?"&":"?")+"hide_gdpr_banner=1&background_color=191513&text_color=efe8dc&primary_color=cdb68e",parentElement:box});
-  }).catch(()=>{
-    $("cal").innerHTML="";const a=document.createElement("a");a.className="btn solid";a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Open reservation calendar";
-    const p=document.createElement("p");p.className="note";p.textContent="The calendar could not load here. Open it in a new tab, reserve your time, then return to pay.";
-    $("cal").append(a,p);st.when="Reserved in Calendly";summary();
+  if(booked){booked=false;$("booked")?.remove();$("who").hidden=false;$("payBtn").hidden=false}
+  pick=null;st.when="";summary();
+  if(!avail)$("cal").innerHTML='<p class="note">Loading available times…</p>';
+  loadBusy().then(draw).catch(()=>{$("cal").innerHTML='<p class="note">Availability could not load. Refresh the page, or write to team@abtalks.in.</p>'});
+}
+function draw(){
+  const today=istDate(Date.now());
+  const days=[...Array(avail.days)].map((_,i)=>{const d=new Date(today+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10)});
+  if(day>=days.length)day=0;
+  const date=days[day],office=st.pkg==="office",len=PKGS[st.pkg].hours;
+  const slots=office?[{h:avail.open,e:avail.close,t:"9:00 AM to 10:00 PM"}]
+    :[...Array(avail.close-len-avail.open+1)].map((_,i)=>{const h=avail.open+i;return {h,e:h+len,t:hourLabel(h)}});
+  const any=slots.some(s=>free(date,s.h,s.e));
+  $("cal").innerHTML=`<div class="days">${days.map((x,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===day}">${dayLabel(x,{weekday:"short"})}<b>${dayLabel(x,{day:"numeric"})}</b></button>`).join("")}</div>
+    <div class="slots">${slots.map(s=>`<button type="button" data-t="${s.h}" aria-pressed="${!!pick&&pick.date===date&&pick.hour===s.h}"${free(date,s.h,s.e)?"":" disabled"}${office?' style="grid-column:1/-1"':""}>${s.t}</button>`).join("")}</div>
+    <p class="note">${any?"Times are India time. Crossed-out times are taken.":"Nothing free on this day. Try another date."}</p>`;
+  $("cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{day=+b.dataset.d;pick=null;st.when="";summary();draw()});
+  $("cal").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
+    const h=+b.dataset.t;pick={date,hour:h};
+    st.when=dayLabel(date,{weekday:"short",day:"numeric",month:"short"})+", "+(office?"9 AM to 10 PM":hourLabel(h)+" to "+hourLabel(h+len));
+    summary();draw();
   });
 }
-addEventListener("message",e=>{
-  if(e.origin!=="https://calendly.com"||!e.data||e.data.event!=="calendly.event_scheduled")return;
-  st.when="Time reserved";summary();$("payStep").scrollIntoView({behavior:"smooth",block:"center"});
-});
+function details(){
+  const f=$("who"),v={};let bad=null;
+  for(const [k,ok] of [["name",x=>x.trim().length>=2],["email",x=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim())],["phone",x=>/^\+?\d{10,15}$/.test(x.replace(/[^\d+]/g,""))]]){
+    const i=f.elements[k],good=ok(i.value);i.setAttribute("aria-invalid",String(!good));if(!good&&!bad)bad=i;v[k]=i.value;
+  }
+  if(bad){bad.focus();return null}
+  return v;
+}
+function loadRzp(){
+  if(window.Razorpay)return Promise.resolve();
+  if(!rzpLoad)rzpLoad=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";s.onload=ok;s.onerror=()=>{rzpLoad=null;no(new Error("Checkout could not load. Check your connection and try again."))};document.head.appendChild(s)});
+  return rzpLoad;
+}
+async function pay(){
+  if(paying||!pick||booked)return;
+  const who=details();if(!who){note("Please fill in your name, email and phone.");return}
+  const key=JSON.stringify([st.pkg,room(),pick.date,pick.hour]);
+  paying=true;summary();note("Holding your time…");
+  try{
+    let o=held&&held.key===key&&Date.now()-held.at<HOLD_MS?held.o:null;
+    if(!o){
+      const [res]=await Promise.all([fetch("/api/studio/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pkg:st.pkg,set:st.set,date:pick.date,hour:pick.hour,...who})}),loadRzp()]);
+      const d=await res.json().catch(()=>({}));
+      if(!res.ok){
+        if(res.status===409){await loadBusy(true).catch(()=>{});pick=null;st.when="";draw()}
+        throw new Error(d.error||"Payment could not start. Please try again.");
+      }
+      o=d;held={key,o,at:Date.now()};
+    }else await loadRzp();
+    note("Opening secure checkout…");
+    const rzp=new window.Razorpay({
+      key:o.keyId,order_id:o.orderId,amount:o.amount,currency:o.currency,
+      name:"ABTalks Studio",description:PKGS[st.pkg].name+", "+st.when,image:location.origin+"/assets/abtalksonai-logo.png",
+      prefill:{name:o.customer.name,email:o.customer.email,contact:o.customer.phone},
+      notes:{brand:"abtalks",booking:o.bookingId},theme:{color:"#CDB68E"},timeout:600,
+      handler:confirmPay,
+      modal:{ondismiss:()=>{if(booked)return;paying=false;summary();note("Payment not completed. Your time stays held for 15 minutes; press Pay to try again.")}}
+    });
+    rzp.on("payment.failed",e=>note((e.error&&e.error.description)||"Payment failed. Please try again."));
+    rzp.open();
+  }catch(e){paying=false;summary();note(e.message||"Payment could not start. Please try again.")}
+}
+async function confirmPay(r){
+  booked=true;note("Confirming your payment…");
+  try{
+    const res=await fetch("/api/studio/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(r)});
+    const d=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(d.error);
+    const ok=d.booking.status==="paid";
+    held=null;paying=false;$("who").hidden=true;$("payBtn").hidden=true;note("");
+    $("payStep").insertAdjacentHTML("beforeend",`<div class="confirmed" id="booked" tabindex="-1"><h3>${ok?"You're booked":"Payment received"}</h3><p class="lead" style="font-size:15px">${ok
+      ?PKGS[st.pkg].name+(st.pkg==="office"?"":", Set "+(st.set==="1"?"One":"Two"))+", "+st.when+". Your receipt is on its way by email. See you at the studio."
+      :"That time was taken while you were paying. We will refund you in full or move you to another time. Write to team@abtalks.in."}</p></div>`);
+    $("booked").focus();summary();loadBusy(true).catch(()=>{});
+  }catch(e){paying=false;note(e.message||"We received your payment but could not confirm it here. We will email you shortly.")}
+}
+$("payBtn").onclick=pay;
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-p]:not(a),[data-s],[data-pkg],[data-set]");
   if(t){

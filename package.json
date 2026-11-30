@@ -7,10 +7,11 @@
     "dev": "vite --host 127.0.0.1 --port 4173",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "test": "node --experimental-strip-types --test tests/episode-sync.test.ts"
+    "test": "node --experimental-strip-types --test tests/episode-sync.test.ts tests/studio.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@react-three/fiber": "^9.8.1",
     "@shadergradient/react": "^2.4.20",
     "@surdeddd/liquidglass": "^0.12.0",
