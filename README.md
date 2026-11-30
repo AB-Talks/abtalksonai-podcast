@@ -35,3 +35,7 @@ The homepage, episode archive, editorial view and latest-episode buttons share t
 The Vercel Runtime Cache retains a last-successful catalogue; the bundled `src/auto-episodes.json` and curated archive remain available if the source or cache is unavailable. Cache retention is best effort, not a permanent database. YouTube public page formats and access policies can change; `/api/episodes` exposes `status` and `checkedAt` for diagnostics. `npm run dev` uses the bundled catalogue if a local API is not running; deploy to Vercel for live syncing.
 
 Run `npm test` for filtering, merge, cache and outage tests, then `npx tsc --noEmit` and `npm run build` before deploying. Include `api/` and `server/` when sharing or deploying the source project.
+
+## ABTalksOnAI Studio
+
+The standalone Studio experience is available at `/studio`, with assets served from `/studio/images/`.

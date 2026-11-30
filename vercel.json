@@ -4,6 +4,14 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/studio",
+      "destination": "/studio/index.html"
+    },
+    {
+      "source": "/studio/:path*",
+      "destination": "/studio/:path*"
+    },
+    {
       "source": "/the-show",
       "destination": "/index.html"
     },
