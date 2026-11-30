@@ -39,3 +39,20 @@ Run `npm test` for filtering, merge, cache and outage tests, then `npx tsc --noE
 ## ABTalksOnAI Studio
 
 The standalone Studio experience is available at `/studio`, with assets served from `/studio/images/`.
+
+### Studio booking and payment
+
+Customers pick a package, set, date and hour on `/studio`, enter their details and pay through Razorpay Checkout, branded "ABTalks Studio". Bookings live in the Neon project `abtalks-studio`, table `studio_bookings` (`db/migrations/`).
+
+- `GET /api/studio/slots`: taken and held times for the next 14 days.
+- `POST /api/studio/order`: checks the slot and price on the server, holds the slot for 15 minutes, creates the Razorpay order (`receipt: abt-studio-…`, `notes.brand: abtalks`).
+- `POST /api/studio/verify`: checks the checkout signature and marks the booking paid.
+- `POST /api/razorpay/webhook`: Razorpay's confirmation and refunds. The Razorpay account is shared with Klymb; orders that are not Studio bookings are ignored.
+
+The database refuses two live bookings that overlap in the same room. A payment that arrives after its hold ran out, when someone else has taken the slot, is kept and marked `conflict`: refund it from the Razorpay dashboard.
+
+Prices, hours and the 14-day window are in `server/studio.js` (the page's `PKGS` must show the same prices).
+
+Environment variables (Vercel): `DATABASE_URL`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`. Test keys (`rzp_test_…`) mark bookings `is_test`. Apply migrations with `node --env-file=.env.local scripts/migrate.mjs`.
+
+Webhook: Razorpay Dashboard → Webhooks → `https://www.abtalks.in/api/razorpay/webhook`, events `payment.captured`, `order.paid`, `refund.processed`.
