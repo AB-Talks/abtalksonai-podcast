@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ABTalks Studio</title>
 <meta name="description" content="ABTalks Studio: a private podcast studio with two sets, a 3-camera Sony setup and Shure microphones. Open 9 AM to 10 PM, every day. Reserve from Rs 999.">
-<link rel="preload" as="image" href="images/set1-wide.jpg">
+<link rel="preload" as="image" href="/studio/images/set1-wide.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&family=Permanent+Marker&display=swap" rel="stylesheet">
@@ -115,13 +115,13 @@ nav .btn{min-height:44px;padding:0 22px}
 .dc{position:absolute;opacity:0;will-change:transform}
 .dc .f{position:relative;overflow:hidden;border:1px solid rgba(239,232,220,.3);background:#1a1512 center/cover no-repeat;box-shadow:0 30px 70px rgba(0,0,0,.65)}
 .dc label{display:block;margin-top:8px;font:600 11px Manrope,sans-serif;letter-spacing:.14em;color:var(--gold);text-shadow:0 1px 8px #000;white-space:nowrap}
-.d-player{left:45vw;top:50%;width:44vw;margin-top:-13.5vw}.d-player .f{aspect-ratio:16/9;background-image:url(images/set1-wide.jpg);background-position:50% 40%}
-.d-thumb{left:40vw;top:13vh;width:19vw}.d-thumb .f{aspect-ratio:16/9;background-image:url(images/set1-alt.jpg)}
-.d-teaser{left:41vw;bottom:8vh;width:22vw}.d-teaser .f{aspect-ratio:2.39;background-image:url(images/set1-wide.jpg);background-position:50% 36%}
+.d-player{left:45vw;top:50%;width:44vw;margin-top:-13.5vw}.d-player .f{aspect-ratio:16/9;background-image:url(/studio/images/set1-wide.jpg);background-position:50% 40%}
+.d-thumb{left:40vw;top:13vh;width:19vw}.d-thumb .f{aspect-ratio:16/9;background-image:url(/studio/images/set1-alt.jpg)}
+.d-teaser{left:41vw;bottom:8vh;width:22vw}.d-teaser .f{aspect-ratio:2.39;background-image:url(/studio/images/set1-wide.jpg);background-position:50% 36%}
 .d-reel{width:8.6vw}.d-reel .f{aspect-ratio:9/16;border-radius:8px;background-size:auto 100%}
-.d-r1{right:20vw;top:11vh}.d-r1 .f{background-image:url(images/set1-wide.jpg);background-position:2% 50%}
-.d-r2{right:3.5vw;top:15vh}.d-r2 .f{background-image:url(images/set1-detail.jpg);background-position:42% 50%}
-.d-r3{right:9vw;bottom:5vh}.d-r3 .f{background-image:url(images/set2-lounge.jpg);background-position:30% 50%}
+.d-r1{right:20vw;top:11vh}.d-r1 .f{background-image:url(/studio/images/set1-wide.jpg);background-position:2% 50%}
+.d-r2{right:3.5vw;top:15vh}.d-r2 .f{background-image:url(/studio/images/set1-detail.jpg);background-position:42% 50%}
+.d-r3{right:9vw;bottom:5vh}.d-r3 .f{background-image:url(/studio/images/set2-lounge.jpg);background-position:30% 50%}
 .f .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent 55%)}
 .thumbtx{position:absolute;left:7%;bottom:9%;font:600 clamp(15px,1.9vw,28px)/1 "Cormorant Garamond",serif;color:#FFF6E6}
 .thumbtx small{display:block;font:600 9px Manrope,sans-serif;color:var(--amber);margin-bottom:5px;letter-spacing:.14em}
@@ -286,7 +286,7 @@ summary::after{content:"+";color:var(--gold);font-family:Manrope,sans-serif;font
 details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--mute);margin-top:12px;max-width:62ch;font-size:15px}
 .closing{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:120px 22px}
-.closing .bgimg{position:absolute;inset:-12% 0;background:url(images/set1-wide.jpg) 50% 40%/cover;filter:brightness(.26) saturate(.9);will-change:transform}
+.closing .bgimg{position:absolute;inset:-12% 0;background:url(/studio/images/set1-wide.jpg) 50% 40%/cover;filter:brightness(.26) saturate(.9);will-change:transform}
 .closing::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(8,7,6,.85) 100%)}
 .closing .in{position:relative;z-index:2;max-width:820px}
 .closing h2{font-size:clamp(44px,6vw,92px)}
@@ -325,8 +325,8 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:2
 <main id="top">
 <section class="story" id="story" aria-label="A session at ABTalks Studio">
   <div class="pin" id="pin">
-    <div class="camw" id="dimw"><img class="shot" src="images/set1-wide.jpg" alt=""></div>
-    <div class="camw" id="litw"><img class="shot" id="mainShot" src="images/set1-wide.jpg" alt="ABTalks Studio Set One: two chairs at a table with two microphones in front of a walnut wall with a glowing podcast sign"></div>
+    <div class="camw" id="dimw"><img class="shot" src="/studio/images/set1-wide.jpg" alt=""></div>
+    <div class="camw" id="litw"><img class="shot" id="mainShot" src="/studio/images/set1-wide.jpg" alt="ABTalks Studio Set One: two chairs at a table with two microphones in front of a walnut wall with a glowing podcast sign"></div>
     <div class="redt" id="redt"></div>
     <div class="grade"></div><div class="grain"></div>
     <div id="dust" aria-hidden="true"></div>
@@ -419,18 +419,18 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:2
     <p class="lead">Two rooms, each with its own character and the full camera and sound setup. Two shows can record at the same time.</p>
   </div>
   <article class="setA" data-r>
-    <div class="fig"><img src="images/set1-wide.jpg" alt="Set One: a table with two chairs and two boom microphones in front of a walnut slat wall with a backlit podcast sign, shelves, plants and a patterned rug" loading="lazy">
+    <div class="fig"><img src="/studio/images/set1-wide.jpg" alt="Set One: a table with two chairs and two boom microphones in front of a walnut slat wall with a backlit podcast sign, shelves, plants and a patterned rug" loading="lazy">
       <button class="hs" type="button" style="left:43.5%;top:38.5%" aria-label="Shure microphones"><span>Shure microphones</span></button>
       <button class="hs" type="button" style="left:75.5%;top:37%" aria-label="Warm studio lighting"><span>Warm studio lighting</span></button>
       <button class="hs" type="button" style="left:22%;top:50%" aria-label="Host seat"><span>Host seat</span></button>
       <button class="hs" type="button" style="left:85%;top:52%" aria-label="Guest seat"><span>Guest seat</span></button>
     </div>
-    <img class="inset" id="inset" src="images/set1-detail.jpg" alt="Close view of the Set One table with a microphone, a mug and a plant" loading="lazy">
+    <img class="inset" id="inset" src="/studio/images/set1-detail.jpg" alt="Close view of the Set One table with a microphone, a mug and a plant" loading="lazy">
     <div class="setcap"><div><h3>Set One, the table</h3><p>Face to face across the table, with a walnut wall and a backlit sign behind you. Tap the dots to look around.</p></div>
       <a class="btn solid" href="#book" data-set="1">Reserve Set One <span class="ar">→</span></a></div>
   </article>
   <article class="setB" data-r>
-    <div class="fig"><img src="images/set2-lounge.jpg" alt="Set Two: a teal velvet wingback armchair beside a warm floor lamp and a microphone, in front of a walnut wall" loading="lazy"></div>
+    <div class="fig"><img src="/studio/images/set2-lounge.jpg" alt="Set Two: a teal velvet wingback armchair beside a warm floor lamp and a microphone, in front of a walnut wall" loading="lazy"></div>
     <div><div class="rule"></div><h3 style="font-size:clamp(32px,3.4vw,46px)">Set Two, the lounge</h3>
       <p>A teal wingback armchair, a warm lamp and a microphone within reach. Made for slower, closer conversations.</p>
       <a class="btn solid" href="#book" data-set="2">Reserve Set Two <span class="ar">→</span></a></div>
