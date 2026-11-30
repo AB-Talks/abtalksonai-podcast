@@ -1,5 +1,5 @@
 // POST /api/studio/order: hold the slot for 15 minutes and open a Razorpay order for it.
-import {createRazorpayOrder,customerFrom,db,expireHolds,json,razorpayKeys,slotFor,PACKAGES,HOLD_MINUTES} from '../../server/studio.js';
+import {createRazorpayOrder,customerFrom,db,expireHolds,json,razorpayKeys,slotFor,packages,HOLD_MINUTES} from '../../server/studio.js';
 
 export async function POST(request:Request){
   const keys=razorpayKeys();
@@ -11,7 +11,7 @@ export async function POST(request:Request){
   if('error' in slot)return json({error:slot.error},400);
   const customer=customerFrom(body??{});
   if('error' in customer)return json({error:customer.error},400);
-  const price=PACKAGES[slot.package as keyof typeof PACKAGES].price;
+  const price=(packages() as any)[slot.package].price as number;
 
   const sql=db();
   let booking:any;

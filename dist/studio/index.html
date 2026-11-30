@@ -725,7 +725,12 @@ const note=t=>{$("payNote").textContent=t};
 function loadBusy(force){
   if(busyLoad&&!force)return busyLoad;
   busyLoad=fetch("/api/studio/slots",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(new Error("slots")))
-    .then(d=>(avail={...d,busy:d.busy.map(b=>({r:b.resource,s:Date.parse(b.starts_at),e:Date.parse(b.ends_at)}))}))
+    .then(d=>{
+      /* The server's prices win, so a test price set in Vercel shows here too. */
+      let changed=false;for(const k in PKGS){const sp=d.packages&&d.packages[k];if(sp&&sp.price!==PKGS[k].price){PKGS[k].price=sp.price;changed=true}}
+      if(changed){opts();summary()}
+      return (avail={...d,busy:d.busy.map(b=>({r:b.resource,s:Date.parse(b.starts_at),e:Date.parse(b.ends_at)}))});
+    })
     .catch(e=>{busyLoad=null;throw e});
   return busyLoad;
 }
