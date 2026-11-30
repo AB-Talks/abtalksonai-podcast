@@ -8,6 +8,15 @@ export const PACKAGES={
   full:{name:'Full Production',price:3999,hours:2},
   office:{name:'Office day',price:2500,hours:0}
 };
+/**
+ * Prices in force. STUDIO_TEST_PRICE_INR (a whole number of rupees) charges that amount for every
+ * package, for live payment tests; remove it to go back to the real prices.
+ */
+export function packages(env=process.env){
+  const test=Number(env.STUDIO_TEST_PRICE_INR);
+  if(!Number.isInteger(test)||test<1)return PACKAGES;
+  return Object.fromEntries(Object.entries(PACKAGES).map(([k,p])=>[k,{...p,price:test}]));
+}
 export const OPEN_HOUR=9;
 export const CLOSE_HOUR=22;
 export const BOOKING_DAYS=14;

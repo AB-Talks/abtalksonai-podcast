@@ -59,3 +59,13 @@ test('Razorpay signatures are checked',()=>{
   assert.ok(webhookSignatureValid(body,createHmac('sha256','wh').update(body).digest('hex'),'wh'));
   assert.ok(!webhookSignatureValid(body,'00','wh'));
 });
+
+test('a test price applies to every package and is ignored when unset or invalid',async()=>{
+  const {packages,PACKAGES}=await import('../server/studio.js');
+  assert.equal(packages({}).record.price,999);
+  assert.equal(packages({STUDIO_TEST_PRICE_INR:'abc'}).full.price,3999);
+  assert.equal(packages({STUDIO_TEST_PRICE_INR:'0'}).office.price,2500);
+  const t=packages({STUDIO_TEST_PRICE_INR:'1'});
+  assert.deepEqual([t.record.price,t.full.price,t.office.price],[1,1,1]);
+  assert.equal(PACKAGES.full.price,3999);
+});
