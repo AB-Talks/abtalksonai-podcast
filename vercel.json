@@ -4,6 +4,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
       "source": "/studio",
       "destination": "/studio/index.html"
     },
@@ -49,6 +53,10 @@
     {
       "path": "/api/episodes",
       "schedule": "30 18 * * *"
+    },
+    {
+      "path": "/api/cron/daily",
+      "schedule": "30 12 * * *"
     }
   ]
 }

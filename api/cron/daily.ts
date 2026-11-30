@@ -1,0 +1,28 @@
+// GET /api/cron/daily, run by Vercel Cron at 6 PM India time (vercel.json):
+// reminders for tomorrow's sessions, and any booking or guest email that failed earlier.
+import {db,json,indiaDate} from '../../server/studio.js';
+import {notifyBookingPaid,notifyBookingReminder,notifyGuest} from '../../server/notify.js';
+
+export async function GET(request:Request){
+  const secret=process.env.CRON_SECRET;
+  if(!secret||request.headers.get('authorization')!==`Bearer ${secret}`)return json({error:'Unauthorized'},401);
+  const sql=db();
+  const tomorrow=new Date(Date.now()+864e5);
+  const from=new Date(`${indiaDate(tomorrow)}T00:00:00+05:30`),to=new Date(from.getTime()+864e5);
+  const done={reminders:0,bookings:0,guests:0};
+
+  const due=await sql`select * from studio_bookings where status='paid' and reminder_sent_at is null
+    and starts_at >= ${from.toISOString()} and starts_at < ${to.toISOString()}`;
+  for(const b of due)if(await notifyBookingReminder(sql,b))done.reminders++;
+
+  const unsent=await sql`select * from studio_bookings where status in ('paid','conflict')
+    and (team_alert_sent_at is null or (status='paid' and confirmation_sent_at is null))
+    and updated_at > now() - interval '3 days'`;
+  for(const b of unsent){await notifyBookingPaid(sql,b);done.bookings++}
+
+  const guests=await sql`select * from guest_suggestions where (thanks_sent_at is null or team_alert_sent_at is null)
+    and created_at > now() - interval '3 days'`;
+  for(const g of guests){await notifyGuest(sql,g);done.guests++}
+
+  return json({ok:true,...done});
+}

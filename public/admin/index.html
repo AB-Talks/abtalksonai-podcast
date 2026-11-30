@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ABTalks Admin</title>
+<link rel="icon" href="/assets/abtalksonai-logo.png">
+<style>
+:root{--bg:#0f0d0c;--bg2:#171310;--card:#1d1814;--line:rgba(239,232,220,.12);--ink:#efe8dc;--mute:#a59b8e;--gold:#cdb68e;--ok:#8fc79a;--warn:#e7b56a;--bad:#e08a7a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--gold)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line);background:var(--bg2)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.brand{font-weight:700;letter-spacing:.06em}.brand i{color:var(--gold);font-weight:400;margin-left:6px}
+.who{display:flex;gap:12px;align-items:center;color:var(--mute);font-size:13px;min-width:0}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:transparent;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}
+.btn.solid{background:var(--ink);color:#0f0d0c;border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:wait}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 11px;min-height:40px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.login{max-width:380px;margin:12vh auto 0;padding:0 16px}
+.login h1{font-size:24px;margin:0 0 6px}.login p{color:var(--mute);margin:0 0 20px}
+.login form{display:grid;gap:12px}
+.msg{min-height:20px;font-size:13px;color:var(--mute)}.msg.err{color:var(--bad)}
+.tabs{display:flex;gap:4px;margin:20px 0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;color:var(--mute);white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.tabs b{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:rgba(205,182,142,.18);color:var(--gold);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.stat small{color:var(--mute);display:block}.stat strong{font-size:24px;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar select{width:auto}.bar input{max-width:260px}
+.list{display:grid;gap:8px;margin-bottom:40px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(170px,1.4fr) minmax(150px,1fr) minmax(180px,1.2fr);gap:12px 18px;align-items:start}
+.row .k{color:var(--mute);font-size:12px;display:block}
+.row .main{font-weight:600}
+.row .reason{grid-column:1/-1;color:#d9d0c3;white-space:pre-wrap;border-top:1px solid var(--line);padding-top:10px}
+.row .acts{display:grid;gap:8px}
+.row textarea{min-height:40px;resize:vertical}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid currentColor}
+.s-paid,.s-booked{color:var(--ok)}.s-created,.s-new,.s-contacted{color:var(--gold)}.s-conflict{color:var(--warn)}
+.s-cancelled,.s-refunded,.s-expired,.s-failed,.s-declined{color:var(--mute)}
+.test{color:var(--warn);font-size:12px;margin-left:6px}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.saved{font-size:12px;color:var(--ok);min-height:16px}
+@media(max-width:820px){.row{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.row{grid-template-columns:1fr}.bar input{max-width:none;flex:1 1 100%}.who span{display:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">AB TALKS<i>Admin</i></div><div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn" id="logout" type="button">Sign out</button></div></div></header>
+
+<section class="login" id="login" hidden>
+  <h1>Sign in</h1>
+  <p>We will email you a 6-digit code.</p>
+  <form id="emailForm"><input name="email" type="email" autocomplete="email" placeholder="you@abtalks.in" required aria-label="Email"><button class="btn solid" type="submit">Email me a code</button></form>
+  <form id="codeForm" hidden><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" required aria-label="Code"><button class="btn solid" type="submit">Sign in</button><button class="btn" type="button" id="back">Use another email</button></form>
+  <p class="msg" id="loginMsg" role="status"></p>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tabBookings" aria-selected="true" type="button">Studio bookings <b id="cntBookings">0</b></button>
+    <button role="tab" id="tabGuests" aria-selected="false" type="button">Guest suggestions <b id="cntGuests">0</b></button>
+  </nav>
+
+  <section id="bookings">
+    <div class="stats">
+      <div class="stat"><small>Upcoming paid sessions (real)</small><strong id="stUpcoming">0</strong></div>
+      <div class="stat"><small>Revenue this month</small><strong id="stRevenue">₹0</strong></div>
+      <div class="stat"><small>Paid late, needs refund</small><strong id="stRefund">0</strong></div>
+    </div>
+    <div class="bar">
+      <select id="bView" aria-label="Which bookings"><option value="upcoming">Upcoming</option><option value="past">Past</option><option value="all">All, including unpaid</option></select>
+      <input id="bSearch" type="search" placeholder="Search name, email, phone" aria-label="Search bookings">
+      <label style="display:flex;gap:6px;align-items:center;color:var(--mute);white-space:nowrap"><input type="checkbox" id="bTest" style="width:auto;min-height:0"> Show test payments</label>
+      <button class="btn" id="bRefresh" type="button">Refresh</button>
+    </div>
+    <div class="list" id="bList"></div>
+  </section>
+
+  <section id="guests" hidden>
+    <div class="bar">
+      <select id="gStatus" aria-label="Status"><option value="">All statuses</option><option>new</option><option>contacted</option><option>booked</option><option>declined</option></select>
+      <input id="gSearch" type="search" placeholder="Search guest or name" aria-label="Search suggestions">
+      <button class="btn" id="gRefresh" type="button">Refresh</button>
+    </div>
+    <div class="list" id="gList"></div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const IST={timeZone:"Asia/Kolkata"};
+const day=d=>new Date(d).toLocaleDateString("en-IN",{...IST,weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const time=d=>new Date(d).toLocaleTimeString("en-IN",{...IST,hour:"numeric",minute:"2-digit",hour12:true});
+const stamp=d=>new Date(d).toLocaleString("en-IN",{...IST,day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true});
+const PKG={record:"Record",full:"Full Production",office:"Office day"};
+const ROOM={"set-1":"Set One","set-2":"Set Two","office":"Office"};
+let email="",bookings=[],guests=[];
+
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})},credentials:"same-origin"});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&!path.includes("/login")&&!path.includes("/verify")){showLogin();throw new Error("Signed out")}
+  if(!r.ok)throw new Error(j.error||"Something went wrong");
+  return j;
+}
+
+/* ---------- sign in ---------- */
+function showLogin(){$("app").hidden=true;$("who").hidden=true;$("login").hidden=false;$("emailForm").hidden=false;$("codeForm").hidden=true;$("emailForm").email.focus()}
+function msg(t,err){$("loginMsg").textContent=t;$("loginMsg").classList.toggle("err",!!err)}
+$("emailForm").onsubmit=async e=>{
+  e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;msg("Sending…");
+  try{email=e.target.email.value.trim().toLowerCase();await api("/api/admin/login",{method:"POST",body:JSON.stringify({email})});
+    $("emailForm").hidden=true;$("codeForm").hidden=false;$("codeForm").code.value="";$("codeForm").code.focus();
+    msg("If "+email+" is an admin, a code is on its way. It works for 10 minutes.");
+  }catch(err){msg(err.message,true)}finally{b.disabled=false}
+};
+$("codeForm").onsubmit=async e=>{
+  e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;msg("Checking…");
+  try{await api("/api/admin/verify",{method:"POST",body:JSON.stringify({email,code:e.target.code.value})});msg("");start(email)}
+  catch(err){msg(err.message,true)}finally{b.disabled=false}
+};
+$("back").onclick=()=>{$("codeForm").hidden=true;$("emailForm").hidden=false;msg("")};
+$("logout").onclick=async()=>{await fetch("/api/admin/session",{method:"DELETE"});showLogin()};
+
+/* ---------- tabs ---------- */
+function tab(which){
+  $("tabBookings").setAttribute("aria-selected",which==="b");$("tabGuests").setAttribute("aria-selected",which==="g");
+  $("bookings").hidden=which!=="b";$("guests").hidden=which!=="g";
+  try{localStorage.setItem("abtAdminTab",which)}catch{}
+}
+$("tabBookings").onclick=()=>tab("b");$("tabGuests").onclick=()=>tab("g");
+
+/* ---------- bookings ---------- */
+async function loadBookings(){
+  $("bList").innerHTML='<p class="empty">Loading…</p>';
+  try{const d=await api("/api/admin/bookings?view="+$("bView").value);bookings=d.bookings;
+    $("stUpcoming").textContent=d.stats.upcoming;$("stRevenue").textContent=inr(d.stats.month_revenue);$("stRefund").textContent=d.stats.needs_refund;
+    $("cntBookings").textContent=d.stats.upcoming;drawBookings();
+  }catch(err){$("bList").innerHTML='<p class="empty">'+esc(err.message)+"</p>"}
+}
+function drawBookings(){
+  const q=$("bSearch").value.trim().toLowerCase(),test=$("bTest").checked;
+  const list=bookings.filter(b=>(test||!b.is_test)&&(!q||[b.name,b.email,b.phone].join(" ").toLowerCase().includes(q)));
+  const hidden=test?0:bookings.filter(b=>b.is_test).length;
+  if(!list.length){$("bList").innerHTML='<p class="empty">No bookings here yet.'+(hidden?' '+hidden+' test booking'+(hidden>1?'s are':' is')+' hidden; tick “Show test payments”.':'')+'</p>';return}
+  $("bList").innerHTML=list.map(b=>{
+    const live=["paid","conflict","cancelled","refunded"].includes(b.status);
+    return `<article class="row" data-id="${b.id}">
+      <div><span class="k">When</span><span class="main">${esc(day(b.starts_at))}</span><br>${esc(time(b.starts_at))} to ${esc(time(b.ends_at))}</div>
+      <div><span class="k">Customer</span><span class="main">${esc(b.name)}</span><br><a href="mailto:${esc(b.email)}">${esc(b.email)}</a><br><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></div>
+      <div><span class="k">Package</span>${esc(PKG[b.package]||b.package)}, ${esc(ROOM[b.resource]||b.resource)}<br>${inr(b.amount_inr)} <span class="pill s-${esc(b.status)}">${b.status==="conflict"?"paid late: refund":esc(b.status)}</span>${b.is_test?'<span class="test">TEST</span>':""}
+        <br><span class="k">Booked ${esc(stamp(b.created_at))}${b.confirmation_sent_at?" · confirmation emailed":""}${b.reminder_sent_at?" · reminded":""}</span></div>
+      <div class="acts">${live?`<select data-act="status" aria-label="Status">${["paid","cancelled","refunded"].map(s=>`<option${s===b.status?" selected":""}>${s}</option>`).join("")}${b.status==="conflict"?'<option selected value="conflict" disabled>paid late: refund</option>':""}</select>`:""}
+        <textarea data-act="note" rows="2" placeholder="Team note" aria-label="Team note">${esc(b.admin_note||"")}</textarea><span class="saved"></span></div>
+    </article>`}).join("");
+}
+$("bList").addEventListener("change",async e=>{
+  const row=e.target.closest(".row");if(!row)return;const act=e.target.dataset.act;if(!act)return;
+  const body={id:row.dataset.id};if(act==="status")body.status=e.target.value;else body.admin_note=e.target.value;
+  const s=row.querySelector(".saved");s.textContent="Saving…";
+  try{const d=await api("/api/admin/bookings",{method:"PATCH",body:JSON.stringify(body)});
+    const i=bookings.findIndex(b=>b.id===body.id);if(i>=0)bookings[i]=d.booking;s.textContent="Saved";
+    if(act==="status")setTimeout(loadBookings,400);
+  }catch(err){s.textContent=err.message;s.style.color="var(--bad)"}
+});
+$("bView").onchange=loadBookings;$("bRefresh").onclick=loadBookings;$("bSearch").oninput=drawBookings;$("bTest").onchange=drawBookings;
+
+/* ---------- guests ---------- */
+async function loadGuests(){
+  $("gList").innerHTML='<p class="empty">Loading…</p>';
+  try{const d=await api("/api/admin/guests");guests=d.guests;$("cntGuests").textContent=d.stats.new_count;drawGuests()}
+  catch(err){$("gList").innerHTML='<p class="empty">'+esc(err.message)+"</p>"}
+}
+function drawGuests(){
+  const q=$("gSearch").value.trim().toLowerCase(),st=$("gStatus").value;
+  const list=guests.filter(g=>(!st||g.status===st)&&(!q||[g.guest,g.name,g.email].join(" ").toLowerCase().includes(q)));
+  if(!list.length){$("gList").innerHTML='<p class="empty">No suggestions here yet.</p>';return}
+  $("gList").innerHTML=list.map(g=>`<article class="row" data-id="${g.id}">
+      <div><span class="k">Suggested guest</span><span class="main">${esc(g.guest)}</span></div>
+      <div><span class="k">From</span>${esc(g.name)}<br><a href="mailto:${esc(g.email)}">${esc(g.email)}</a></div>
+      <div><span class="k">Received</span>${esc(stamp(g.created_at))}<br><span class="pill s-${esc(g.status)}">${esc(g.status)}</span></div>
+      <div class="acts"><select data-act="status" aria-label="Status">${["new","contacted","booked","declined"].map(s=>`<option${s===g.status?" selected":""}>${s}</option>`).join("")}</select>
+        <textarea data-act="note" rows="2" placeholder="Team note" aria-label="Team note">${esc(g.admin_note||"")}</textarea><span class="saved"></span></div>
+      <div class="reason">${esc(g.reason)}</div>
+    </article>`).join("");
+}
+$("gList").addEventListener("change",async e=>{
+  const row=e.target.closest(".row");if(!row)return;const act=e.target.dataset.act;if(!act)return;
+  const body={id:row.dataset.id};if(act==="status")body.status=e.target.value;else body.admin_note=e.target.value;
+  const s=row.querySelector(".saved");s.textContent="Saving…";
+  try{const d=await api("/api/admin/guests",{method:"PATCH",body:JSON.stringify(body)});
+    const i=guests.findIndex(g=>g.id===body.id);if(i>=0)guests[i]=d.guest;s.textContent="Saved";
+    $("cntGuests").textContent=guests.filter(g=>g.status==="new").length;
+    if(act==="status")drawGuests();
+  }catch(err){s.textContent=err.message;s.style.color="var(--bad)"}
+});
+$("gStatus").onchange=drawGuests;$("gSearch").oninput=drawGuests;$("gRefresh").onclick=loadGuests;
+
+/* ---------- start ---------- */
+function start(who){
+  email=who;$("whoEmail").textContent=who;$("who").hidden=false;$("login").hidden=true;$("app").hidden=false;
+  let t="b";try{t=localStorage.getItem("abtAdminTab")||"b"}catch{}
+  tab(t);loadBookings();loadGuests();
+}
+fetch("/api/admin/session",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>d?start(d.email):showLogin()).catch(showLogin);
+}
+</script>
+</body>
+</html>

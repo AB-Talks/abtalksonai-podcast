@@ -67,5 +67,5 @@ test('nightly refresh uses midnight in India, rather than UTC or elapsed ten-min
  assert.equal(millisecondsUntilNightlyRefresh(Date.parse('2026-10-31T18:30:00Z')),86_400_000);
  assert.equal(millisecondsUntilNightlyRefresh(Date.parse('2026-10-31T18:31:00Z'),300_000),240_000);
  const {readFile}=await import('node:fs/promises');const config=JSON.parse(await readFile(new URL('../vercel.json',import.meta.url),'utf8'));
- assert.deepEqual(config.crons,[{path:'/api/episodes',schedule:'30 18 * * *'}]);
+ assert.deepEqual(config.crons.filter((c:any)=>c.path==='/api/episodes'),[{path:'/api/episodes',schedule:'30 18 * * *'}]);
 });

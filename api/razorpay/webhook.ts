@@ -1,6 +1,7 @@
 // POST /api/razorpay/webhook: Razorpay's own word on a payment, in case the customer closes the page.
 // The Razorpay account is shared with Klymb, so events for orders that are not Studio bookings are ignored.
 import {db,json,markPaid,webhookSignatureValid} from '../../server/studio.js';
+import {notifyBookingPaid} from '../../server/notify.js';
 
 export async function POST(request:Request){
   const secret=process.env.RAZORPAY_WEBHOOK_SECRET;
@@ -18,7 +19,9 @@ export async function POST(request:Request){
     if((event.event==='payment.captured'||event.event==='order.paid')&&payment?.order_id){
       // Klymb's orders carry no Studio booking, so markPaid finds nothing for them either way.
       if(brand&&brand!=='abtalks')return json({ok:true,ignored:true});
-      await markPaid(sql,payment.order_id,payment.id);
+      const booking=await markPaid(sql,payment.order_id,payment.id);
+      // Razorpay waits for this reply, so the emails are sent before answering; a failed mail is retried later.
+      await notifyBookingPaid(sql,booking).catch(e=>console.error('studio notify failed',e));
     }else if(event.event==='refund.processed'&&refund?.payment_id){
       await sql`update studio_bookings set status='refunded', updated_at=now() where razorpay_payment_id=${refund.payment_id}`;
     }

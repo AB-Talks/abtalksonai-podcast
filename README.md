@@ -56,3 +56,16 @@ Prices, hours and the 14-day window are in `server/studio.js` (the page's `PKGS`
 Environment variables (Vercel): `DATABASE_URL`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`. Test keys (`rzp_test_…`) mark bookings `is_test`. Apply migrations with `node --env-file=.env.local scripts/migrate.mjs`.
 
 Webhook: Razorpay Dashboard → Webhooks → `https://www.abtalks.in/api/razorpay/webhook`, events `payment.captured`, `order.paid`, `refund.processed`.
+
+### Admin and automatic emails
+
+`/admin` lists Studio bookings and guest suggestions, with status changes and team notes. Sign-in is by a 6-digit code emailed to addresses in `ADMIN_EMAILS`; the session lasts 7 days.
+
+Emails go through ABT-Mailer from `no-reply@mail.abtalks.in`, replies to `team@abtalks.in`:
+- booking confirmed (customer) and new booking (team), when a payment is verified
+- reminder (customer), the day before the session, by the daily job `/api/cron/daily` at 6 PM India time
+- thank-you (suggester) and new suggestion (team), when the guest form is sent
+
+Each email is sent once (`*_sent_at` columns plus ABT-Mailer's own de-duplication). A failed send is retried by the next webhook or the daily job for up to 3 days.
+
+Extra environment variables: `ABT_MAILER_URL`, `ABT_MAILER_HMAC_SECRET`, `ADMIN_EMAILS`, `ADMIN_SESSION_SECRET` (32+ random characters), `CRON_SECRET`, and optionally `TEAM_ALERT_EMAILS` (defaults to team@abtalks.in).
