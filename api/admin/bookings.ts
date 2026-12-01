@@ -1,4 +1,4 @@
-// GET /api/admin/bookings?view=upcoming|past|all  and  PATCH {id, status?, admin_note?}
+// GET /api/admin/bookings?view=upcoming|past|all|range(&from&to)  and  PATCH {id, status?, admin_note?}
 import {db,json} from '../../server/studio.js';
 import {adminFrom} from '../../server/admin.js';
 
@@ -7,11 +7,22 @@ const SETTABLE=['paid','cancelled','refunded'];
 
 export async function GET(request:Request){
   if(!adminFrom(request))return json({error:'Not signed in.'},401);
-  const view=new URL(request.url).searchParams.get('view')||'upcoming';
+  const params=new URL(request.url).searchParams;
+  const view=params.get('view')||'upcoming';
   const sql=db();
   await sql`update studio_bookings set status='expired', updated_at=now()
     where status='created' and created_at < now() - interval '15 minutes'`;
-  const rows=view==='past'
+  // view=range&from=YYYY-MM-DD&to=YYYY-MM-DD: India days, for the calendar. Paid, paid-late and live holds.
+  const day=/^\d{4}-\d{2}-\d{2}$/;
+  const from=params.get('from')??'',to=params.get('to')??'';
+  const real=(d:string)=>{if(!day.test(d))return false;const t=new Date(d+'T00:00:00Z');return !Number.isNaN(t.getTime())&&t.toISOString().startsWith(d)};
+  if(view==='range'&&(!real(from)||!real(to)||to<from||Date.parse(to)-Date.parse(from)>62*864e5))
+    return json({error:'Give from and to as YYYY-MM-DD, at most 62 days apart.'},400);
+  const rows=view==='range'
+    ? await sql`select * from studio_bookings where status in ('paid','conflict','created')
+        and starts_at < (${to}::date + 1)::timestamp at time zone 'Asia/Kolkata'
+        and ends_at > ${from}::date::timestamp at time zone 'Asia/Kolkata' order by starts_at limit 500`
+    : view==='past'
     ? await sql`select * from studio_bookings where ends_at <= now() and status in ('paid','conflict','cancelled','refunded') order by starts_at desc limit 500`
     : view==='all'
     ? await sql`select * from studio_bookings order by created_at desc limit 500`
