@@ -7,6 +7,9 @@ import {coverSrc,portraitSrc,type Episode} from '../episodes';
 
 export const youtube='https://www.youtube.com/@ABTalksOnAI';
 export const apple='https://podcasts.apple.com/us/podcast/abtalks/id1846296322';
+export const spotify='https://open.spotify.com/show/1FihDecvK4BPIIKyGyDDGv';
+/** The Spotify mark, drawn in the current text colour. */
+export const SpotifyIcon=(props:{size?:number})=><svg viewBox="0 0 24 24" width={props.size??16} height={props.size??16} fill="currentColor" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21Zm4.82 15.15a.65.65 0 0 1-.9.22c-2.46-1.5-5.55-1.84-9.2-1.01a.65.65 0 1 1-.29-1.27c3.99-.91 7.42-.52 10.17 1.16.31.19.41.59.22.9Zm1.28-2.86a.82.82 0 0 1-1.12.27c-2.81-1.73-7.1-2.23-10.43-1.22a.82.82 0 1 1-.47-1.57c3.8-1.15 8.53-.59 11.75 1.39.38.23.5.74.27 1.13Zm.11-2.98C14.84 8.8 9.28 8.61 6.06 9.59a.98.98 0 1 1-.57-1.88c3.7-1.12 9.84-.9 13.72 1.4a.98.98 0 0 1-1 1.69Z"/></svg>;
 export const instagram='https://www.instagram.com/abtalksonai/';
 export const linkedin='https://www.linkedin.com/in/anil-bajpai/';
 /** The show's company page (footer). `linkedin` above is the host's personal profile. */
@@ -74,7 +77,7 @@ export function SiteFooter(){
  return <footer className="site-footer"><div className="page-wrap">
   <div className="footer-grid">
    <nav className="footer-col" aria-label="Footer navigation"><h3>Explore</h3>{routes.map(r=><Link key={r.path} to={r.path} aria-current={path===r.path?'page':undefined}>{r.label}</Link>)}</nav>
-   <div className="footer-col"><h3>Listen</h3><a href={apple} target="_blank" rel="noopener"><Podcast aria-hidden="true"/>Apple Podcasts <ArrowUpRight size={12} aria-hidden="true"/></a></div>
+   <div className="footer-col"><h3>Listen</h3><a href={spotify} target="_blank" rel="noopener"><SpotifyIcon/>Spotify <ArrowUpRight size={12} aria-hidden="true"/></a><a href={apple} target="_blank" rel="noopener"><Podcast aria-hidden="true"/>Apple Podcasts <ArrowUpRight size={12} aria-hidden="true"/></a></div>
    <div className="footer-col"><h3>Follow</h3><a href={youtube} target="_blank" rel="noopener" aria-label="YouTube"><Youtube aria-hidden="true"/>YouTube</a><a href={companyLinkedin} target="_blank" rel="noopener noreferrer" aria-label="ABTalksOnAI on LinkedIn"><Linkedin aria-hidden="true"/>LinkedIn</a><a href={instagram} target="_blank" rel="noopener" aria-label="Instagram"><Instagram aria-hidden="true"/>Instagram</a></div>
    <div className="footer-col footer-brand"><Link to="/" aria-label="Back to ABTalksOnAI home"><Wordmark/></Link><div className="footer-actions"><button type="button" onClick={()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});document.querySelector<HTMLElement>('main')?.focus({preventScroll:true})}}><ArrowUp size={15} aria-hidden="true"/>Back to top</button></div></div>
   </div>
