@@ -1,6 +1,6 @@
 import {useEffect,useRef} from 'react';
 import {Briefcase,Clock,Handshake,Mic,Rocket} from 'lucide-react';
-import {Kicker} from '../components/site';
+import {Kicker,usePlayer} from '../components/site';
 import {GuestCollage} from '../components/guest-collage';
 import {ConnectForm} from '../components/connect-form';
 import {StudioParallax} from '../components/studio-parallax';
@@ -36,6 +36,7 @@ function useReveal(){
 
 export function JoinPage(){
  const root=useReveal();
+ const {suggestGuest}=usePlayer();
  return <div className="join-page" ref={root}>
   <section className="join-hero"><div className="page-wrap join-hero-inner">
    <div className="join-hero-copy">
@@ -56,12 +57,13 @@ export function JoinPage(){
   <StudioParallax/>
 
   <section className="join-section" id="join-form" aria-labelledby="join-start"><div className="page-wrap join-start">
-   <header className="join-head join-reveal"><h2 id="join-start">How to Get Started</h2><p>Interested in joining or collaborating with ABTalksOnAI? Fill in the details below and we&rsquo;ll prepare the email for you.</p></header>
+   <header className="join-head join-reveal"><h2 id="join-start">How to Get Started</h2><p>Interested in joining or collaborating with ABTalksOnAI? Fill in the details below and our team will get in touch.</p></header>
    <ConnectForm/>
    <p className="join-email">Prefer to write yourself? Email us at <EmailLink/></p>
+   <p className="join-email join-suggest">Know someone we should talk to? <button type="button" onClick={suggestGuest}>Suggest a guest</button></p>
    <div className="join-response join-reveal" role="note">
     <Clock size={20} strokeWidth={1.7} aria-hidden="true"/>
-    <div><strong>Response Time: Within 24 Hours</strong><p>Once we receive your email, our team will review your details and get back to you within 24 hours using the same email address you provided.</p></div>
+    <div><strong>Response Time: Within 24 Hours</strong><p>Once we receive your details, our team will review them and get back to you within 24 hours on the mobile number or LinkedIn profile you shared.</p></div>
    </div>
   </div></section>
 

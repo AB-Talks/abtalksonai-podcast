@@ -22,20 +22,21 @@ export function normalise(raw){
  return {name:clean(r.name),institute:clean(r.institute),dial:clean(r.dial),phone:clean(r.phone),date:clean(r.date),mode:clean(r.mode)};
 }
 
-const hasLetter=v=>/\p{L}/u.test(v);
+export const hasLetter=v=>/\p{L}/u.test(v);
 
-function phoneError(dial,phone){
- if(!phone)return 'Enter your contact number.';
+/** Shared with the Join Us form. @param {string} dial @param {string} phone @param {string} [what] */
+export function phoneError(dial,phone,what='contact number'){
+ if(!phone)return `Enter your ${what}.`;
  if(!/^\+[1-9]\d{0,3}$/.test(dial))return 'Enter a country code such as +353.';
  const digits=phone.replace(/[\s\-().]/g,'');
  if(!/^\d+$/.test(digits))return 'Use digits only (spaces and dashes are fine). Do not repeat the country code.';
  if(dial==='+91')return /^[6-9]\d{9}$/.test(digits)?'':'Enter a 10-digit Indian mobile number.';
  if(dial==='+1')return /^\d{10}$/.test(digits)?'':'Enter a 10-digit number.';
- return digits.length>=6&&digits.length<=14&&dial.length-1+digits.length<=15?'':'Enter a valid contact number.';
+ return digits.length>=6&&digits.length<=14&&dial.length-1+digits.length<=15?'':`Enter a valid ${what}.`;
 }
 
 /** A real calendar day written yyyy-mm-dd. */
-function isDay(v){
+export function isDay(v){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
  const d=new Date(`${v}T00:00:00Z`);
  return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;

@@ -63,9 +63,6 @@
   "functions": {
     "api/episodes.ts": {
       "maxDuration": 30
-    },
-    "api/campus-enquiry.ts": {
-      "maxDuration": 30
     }
   },
   "crons": [

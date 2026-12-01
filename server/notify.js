@@ -1,11 +1,13 @@
 // Sends each automatic email once. A *_sent_at column is claimed before sending and released if
 // sending fails, so the next webhook, verify call or daily job tries again. ABT-Mailer also drops repeats.
 import {waitUntil} from '@vercel/functions';
-import {sendMail,mailReady,teamEmails,bookingConfirmedMail,teamBookingMail,bookingReminderMail,guestThanksMail,teamGuestMail} from './mail.js';
+import {sendMail,mailReady,teamEmails,bookingConfirmedMail,teamBookingMail,bookingReminderMail,guestThanksMail,teamGuestMail,teamCampusMail,teamJoinMail} from './mail.js';
 
 const COLUMNS={
   studio_bookings:['confirmation_sent_at','team_alert_sent_at','reminder_sent_at'],
-  guest_suggestions:['thanks_sent_at','team_alert_sent_at']
+  guest_suggestions:['thanks_sent_at','team_alert_sent_at'],
+  campus_enquiries:['team_alert_sent_at'],
+  join_requests:['team_alert_sent_at']
 };
 
 async function sendOnce(sql,table,column,id,mails){
@@ -34,6 +36,16 @@ export async function notifyBookingReminder(sql,b){
 export async function notifyGuest(sql,g){
   await sendOnce(sql,'guest_suggestions','thanks_sent_at',g.id,[guestThanksMail(g)]);
   await sendOnce(sql,'guest_suggestions','team_alert_sent_at',g.id,teamEmails().map(to=>teamGuestMail(g,to)));
+}
+
+/** A campus workshop enquiry: the team alert. The form asks for no email, so there is no thank-you mail. */
+export async function notifyCampus(sql,c){
+  await sendOnce(sql,'campus_enquiries','team_alert_sent_at',c.id,teamEmails().map(to=>teamCampusMail(c,to)));
+}
+
+/** A Join Us request: the team alert. The form asks for no email, so there is no thank-you mail. */
+export async function notifyJoin(sql,j){
+  await sendOnce(sql,'join_requests','team_alert_sent_at',j.id,teamEmails().map(to=>teamJoinMail(j,to)));
 }
 
 /** Runs notify work after the response without letting a mail problem reach the customer. */

@@ -1,9 +1,11 @@
 import {useEffect,useRef,useState,type FormEvent,type ReactNode} from 'react';
-import {ArrowUpRight,CalendarDays,Check,Copy,Linkedin,MapPin,Phone,Plus,User,Video,X} from 'lucide-react';
-import {buildBody,buildMailto,dialCodes,formatDate,MAILTO_SAFE_LENGTH,maxDateISO,normaliseLinkedIn,RECIPIENT,todayISO,validate,type ConnectData,type FieldName} from '../connect-email';
+import {ArrowUpRight,CalendarDays,Check,Linkedin,MapPin,Phone,Plus,User,Video,X} from 'lucide-react';
+import {dialCodes,formatDate,maxDateISO,RECIPIENT,todayISO,validate,type ConnectData,type FieldName} from '../connect-email';
 
 const EMPTY:ConnectData={name:'',linkedin:'',dates:[],dial:'+91',customDial:'',phone:'',location:'',mode:''};
 const MAX_DATES=10;
+const FAILED=`We couldn't send your details. Please try again, or email ${RECIPIENT}.`;
+const TIMEOUT_MS=30000;
 
 function Field({no,icon,title,labelFor,error,children}:{no:number;icon:ReactNode;title:string;labelFor?:string;error?:string;children:ReactNode}){
  const heading=<><span className="join-step-no" aria-hidden="true">{no}</span>{icon}<span>{title}</span></>;
@@ -14,7 +16,7 @@ function Field({no,icon,title,labelFor,error,children}:{no:number;icon:ReactNode
  </div>;
 }
 
-/** Collects the visitor's details and opens their own email app with the message written for them. Nothing is sent or stored here. */
+/** Collects the visitor's details and sends them to the team: saved for the admin, with an email alert. */
 export function ConnectForm(){
  const [data,setData]=useState<ConnectData>(EMPTY);
  const [pendingDate,setPendingDate]=useState('');
@@ -23,17 +25,19 @@ export function ConnectForm(){
  const [country,setCountry]=useState('India');
  const [touched,setTouched]=useState<Partial<Record<FieldName,boolean>>>({});
  const [tried,setTried]=useState(false);
- const [opening,setOpening]=useState(false);
- const [ready,setReady]=useState<{mailto:string;body:string}|null>(null);
- const [copied,setCopied]=useState<'yes'|'no'|''>('');
+ const [sending,setSending]=useState(false);
+ const [sent,setSent]=useState(false);
+ const [failure,setFailure]=useState('');
+ const [serverErrors,setServerErrors]=useState<Partial<Record<FieldName,string>>>({});
+ const [website,setWebsite]=useState('');
  const form=useRef<HTMLFormElement>(null);
  const timers=useRef<number[]>([]);
  useEffect(()=>()=>timers.current.forEach(clearTimeout),[]);
 
- const errors=validate(data);
+ const errors={...validate(data),...serverErrors};
  const shown=(f:FieldName)=>tried||touched[f]?errors[f]:undefined;
  const touch=(f:FieldName)=>setTouched(t=>({...t,[f]:true}));
- const set=<K extends keyof ConnectData>(key:K,value:ConnectData[K])=>{setData(d=>({...d,[key]:value}));setReady(null);setCopied('')};
+ const set=<K extends keyof ConnectData>(key:K,value:ConnectData[K])=>{setData(d=>({...d,[key]:value}));setSent(false);setFailure('');setServerErrors({})};
 
  const addDate=()=>{
   if(!pendingDate){setDateNote('Pick a date first, then press Add date.');return}
@@ -44,34 +48,39 @@ export function ConnectForm(){
   set('dates',[...data.dates,pendingDate].sort());setPendingDate('');setDateNote('');
  };
 
- const completed=6-Object.keys(errors).length;
+ const completed=6-Object.keys(validate(data)).length;
  const dirty=Boolean(pendingDate)||JSON.stringify(data)!==JSON.stringify(EMPTY);
  const clearForm=()=>{
   if(!window.confirm('Clear everything you have typed in this form?'))return;
-  setData(EMPTY);setPendingDate('');setDateNote('');setCountry('India');setTouched({});setTried(false);setReady(null);setCopied('');
+  setData(EMPTY);setPendingDate('');setDateNote('');setCountry('India');setTouched({});setTried(false);setSent(false);setFailure('');setServerErrors({});
  };
 
- const submit=(event:FormEvent)=>{
+ const focusFirstInvalid=()=>timers.current.push(window.setTimeout(()=>form.current?.querySelector<HTMLElement>('.cf-card.is-invalid input, .cf-card.is-invalid select')?.focus(),0));
+
+ const submit=async(event:FormEvent)=>{
   event.preventDefault();
-  if(opening)return;
+  if(sending)return; // one request at a time
   // A date picked in the calendar but not yet added still counts.
   const extra=pendingDate&&pendingDate>=todayISO()&&pendingDate<=maxDateISO()&&!data.dates.includes(pendingDate)&&data.dates.length<MAX_DATES;
   const full=extra?{...data,dates:[...data.dates,pendingDate].sort()}:data;
   if(extra){setData(full);setPendingDate('');setDateNote('')}
-  setTried(true);
-  if(Object.keys(validate(full)).length){
-   timers.current.push(window.setTimeout(()=>form.current?.querySelector<HTMLElement>('.cf-card.is-invalid input, .cf-card.is-invalid select')?.focus(),0));
-   return;
-  }
-  const clean={...full,linkedin:normaliseLinkedIn(full.linkedin)};
-  const mailto=buildMailto(clean);
-  setReady({mailto,body:buildBody(clean)});setCopied('');setOpening(true);
-  // Show the confirmation first, then hand over to the email app. The button stays disabled meanwhile.
-  timers.current.push(window.setTimeout(()=>{window.location.href=mailto},700));
-  timers.current.push(window.setTimeout(()=>setOpening(false),3000));
+  setTried(true);setFailure('');setServerErrors({});
+  if(Object.keys(validate(full)).length){focusFirstInvalid();return}
+  setSending(true);
+  const abort=new AbortController();const timer=window.setTimeout(()=>abort.abort(),TIMEOUT_MS);
+  try{
+   const dial=full.dial==='other'?full.customDial.trim():full.dial;
+   const response=await fetch('/api/join/request',{method:'POST',headers:{'Content-Type':'application/json'},signal:abort.signal,
+    body:JSON.stringify({name:full.name,linkedin:full.linkedin,dates:full.dates,dial,phone:full.phone,location:full.location,mode:full.mode,website})});
+   const result=await response.json().catch(()=>null) as {ok?:boolean;error?:string;errors?:Partial<Record<FieldName,string>>}|null;
+   // Success is shown only when the server says the details were saved.
+   if(response.ok&&result?.ok===true){setSent(true);setData(EMPTY);setPendingDate('');setCountry('India');setTouched({});setTried(false)}
+   else if(result?.errors){setServerErrors(result.errors);focusFirstInvalid()}
+   else setFailure(FAILED);
+  }catch{setFailure(FAILED)}
+  finally{clearTimeout(timer);setSending(false)}
  };
 
- const copy=async()=>{if(!ready)return;try{await navigator.clipboard.writeText(ready.body);setCopied('yes')}catch{setCopied('no')}};
  const invalid=(f:FieldName,no:number)=>({'aria-invalid':Boolean(shown(f)),'aria-describedby':shown(f)?`cf-error-${no}`:undefined});
 
  return <form className="cf" ref={form} onSubmit={submit} noValidate aria-label="Podcast connection form">
@@ -116,22 +125,17 @@ export function ConnectForm(){
    </div>
   </Field>
 
-  <p className="cf-privacy">Your details are placed into an email draft in your own email app. This website does not send or store them, and nothing reaches us until you press Send.</p>
-  <p className="cf-progress" aria-live="polite">{completed} of 6 details complete{completed===6?'. Ready to write your email.':''}</p>
-  <button type="submit" className="join-cta cf-submit" disabled={opening}>{opening?'Opening your email app…':<>Generate Email &amp; Continue<ArrowUpRight size={17} aria-hidden="true"/></>}</button>
+  <div className="ce-trap" aria-hidden="true"><label>Leave this empty<input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label></div>
+  <p className="cf-privacy">Your details are sent to the ABTalksOnAI team and kept as described in our <a href="/privacy">Privacy Policy</a>.</p>
+  {!sent&&<p className="cf-progress" aria-live="polite">{completed} of 6 details complete{completed===6?'. Ready to send.':''}</p>}
+  {failure&&<p className="cf-error cf-summary" role="alert">{failure}</p>}
+  <button type="submit" className="join-cta cf-submit" disabled={sending} aria-busy={sending}>{sending?'Sending…':<>Send my details<ArrowUpRight size={17} aria-hidden="true"/></>}</button>
   {dirty&&<button type="button" className="cf-clear" onClick={clearForm}>Clear form</button>}
   {tried&&Object.keys(errors).length>0&&<p className="cf-error cf-summary" role="alert">{6-completed} {completed===5?'detail needs':'details need'} attention. Follow the message under each highlighted field.</p>}
 
-  {ready&&<div className="cf-ready" role="status">
-   <strong><Check size={18} aria-hidden="true"/>Your email draft is ready</strong>
-   <p>It is addressed to {RECIPIENT}. Type a subject in your email app, then press Send. Nothing has been sent yet.</p>
-   {ready.mailto.length>MAILTO_SAFE_LENGTH&&<p className="cf-long">This message is long, and some email apps may cut it off. Check the draft ends with your name, or use “Copy email text” and paste it in.</p>}
-   <div className="cf-ready-actions">
-    <a href={ready.mailto}>Open email app again</a>
-    <button type="button" onClick={copy}><Copy size={15} aria-hidden="true"/>{copied==='yes'?'Copied':'Copy email text'}</button>
-   </div>
-   <p className="cf-hint">If no email app opened, copy the text and email it to <a href={`mailto:${RECIPIENT}`}>{RECIPIENT}</a>.</p>
-   {copied==='no'&&<textarea readOnly rows={10} value={ready.body} aria-label="Email text"/>}
+  {sent&&<div className="cf-ready" role="status">
+   <strong><Check size={18} aria-hidden="true"/>Thank you, your details have been sent</strong>
+   <p>Our team will review them and get back to you within 24 hours, on the mobile number or LinkedIn profile you shared.</p>
   </div>}
  </form>;
 }

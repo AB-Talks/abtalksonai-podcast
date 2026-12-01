@@ -146,6 +146,39 @@ export function teamGuestMail(g,to){
   };
 }
 
+const dayText=iso=>new Date(`${iso}T00:00:00Z`)
+  .toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+/** A date column from Postgres or a yyyy-mm-dd string. The driver builds a date column as local midnight, so read it locally. */
+const isoDay=d=>{
+  if(typeof d==='string')return d.slice(0,10);
+  const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+};
+
+export function teamCampusMail(c,to){
+  const pairs=[['Institute / university',c.institute],['Name',c.name],['Phone',`${c.dial} ${c.phone}`],
+    ['Preferred date',dayText(isoDay(c.preferred_date))],['Mode',c.mode]];
+  return {
+    kind:'podcast.team_campus',id:`campus-team-${c.id}-${to}`,to,
+    subject:`Campus workshop enquiry: ${c.institute}`,
+    html:layout('New campus workshop enquiry',rows(pairs)+
+      p('All enquiries: <a href="https://www.abtalks.in/admin" style="color:#8a6d3b">abtalks.in/admin</a>')),
+    text:`New campus workshop enquiry\n\n${textRows(pairs)}\n\nAll enquiries: https://www.abtalks.in/admin`
+  };
+}
+
+export function teamJoinMail(j,to){
+  const pairs=[['Name',j.name],['LinkedIn',j.linkedin],['Mobile',`${j.dial} ${j.phone}`],['Location',j.location],
+    ['Available dates',(j.dates||[]).map(d=>dayText(isoDay(d))).join(', ')],['Mode',j.mode]];
+  const html=rows(pairs).replace(esc(j.linkedin),`<a href="${esc(j.linkedin)}" style="color:#8a6d3b">${esc(j.linkedin)}</a>`);
+  return {
+    kind:'podcast.team_join',id:`join-team-${j.id}-${to}`,to,
+    subject:`Join Us request: ${j.name}`,
+    html:layout('New Join Us request',html+
+      p('All requests: <a href="https://www.abtalks.in/admin" style="color:#8a6d3b">abtalks.in/admin</a>')),
+    text:`New Join Us request\n\n${textRows(pairs)}\n\nAll requests: https://www.abtalks.in/admin`
+  };
+}
+
 export function adminCodeMail(email,code){
   return {
     kind:'admin.login_code',id:`admin-code-${email}-${Date.now()}`,to:email,essential:true,sensitive:true,
