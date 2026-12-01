@@ -1,7 +1,7 @@
 // GET /api/cron/daily, run by Vercel Cron at 6 PM India time (vercel.json):
-// reminders for tomorrow's sessions, and any booking or guest email that failed earlier.
+// reminders for tomorrow's sessions, and any booking, guest, campus or Join Us email that failed earlier.
 import {db,json,indiaDate} from '../../server/studio.js';
-import {notifyBookingPaid,notifyBookingReminder,notifyGuest} from '../../server/notify.js';
+import {notifyBookingPaid,notifyBookingReminder,notifyCampus,notifyGuest,notifyJoin} from '../../server/notify.js';
 
 export async function GET(request:Request){
   const secret=process.env.CRON_SECRET;
@@ -9,7 +9,7 @@ export async function GET(request:Request){
   const sql=db();
   const tomorrow=new Date(Date.now()+864e5);
   const from=new Date(`${indiaDate(tomorrow)}T00:00:00+05:30`),to=new Date(from.getTime()+864e5);
-  const done={reminders:0,bookings:0,guests:0};
+  const done={reminders:0,bookings:0,guests:0,campus:0,join:0};
 
   const due=await sql`select * from studio_bookings where status='paid' and reminder_sent_at is null
     and starts_at >= ${from.toISOString()} and starts_at < ${to.toISOString()}`;
@@ -23,6 +23,12 @@ export async function GET(request:Request){
   const guests=await sql`select * from guest_suggestions where (thanks_sent_at is null or team_alert_sent_at is null)
     and created_at > now() - interval '3 days'`;
   for(const g of guests){await notifyGuest(sql,g);done.guests++}
+
+  const campus=await sql`select * from campus_enquiries where team_alert_sent_at is null and created_at > now() - interval '3 days'`;
+  for(const c of campus){await notifyCampus(sql,c);done.campus++}
+
+  const joins=await sql`select * from join_requests where team_alert_sent_at is null and created_at > now() - interval '3 days'`;
+  for(const j of joins){await notifyJoin(sql,j);done.join++}
 
   return json({ok:true,...done});
 }

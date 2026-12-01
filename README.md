@@ -20,7 +20,7 @@ npm run build
 
 Deploy `dist/` as static output with the supplied Vercel configuration. The default site has Home, The Show, Conversations, Our Guests, Meet Anil and Campus pages. The alternate editorial layout remains available at `/editorial`. Production: https://www.abtalks.in/.
 
-The website includes the current episode catalogue, 51 searchable guests, topic filters, duration sorting, video/audio dialogs, campus photography, a horizontal story, responsive layouts and reduced-motion support. Guest suggestions prepare an email draft for the visitor to send.
+The website includes the current episode catalogue, 51 searchable guests, topic filters, duration sorting, video/audio dialogs, campus photography, a horizontal story, responsive layouts and reduced-motion support. The guest suggestion, Join Us and campus workshop forms save to the database for the admin and email the team.
 
 Legacy section links resolve to their corresponding pages. The podcast site has no external platform redirects.
 
@@ -59,12 +59,13 @@ Webhook: Razorpay Dashboard → Webhooks → `https://www.abtalks.in/api/razorpa
 
 ### Admin and automatic emails
 
-`/admin` lists Studio bookings and guest suggestions, with status changes and team notes. Sign-in is by a 6-digit code emailed to addresses in `ADMIN_EMAILS`; the session lasts 7 days.
+`/admin` lists Studio bookings, guest suggestions, Join Us requests and campus workshop enquiries, with status changes and team notes. Sign-in is by a 6-digit code emailed to addresses in `ADMIN_EMAILS`; the session lasts 7 days.
 
 Emails go through ABTalks' own ABT-Mailer (`https://abt-mailer.vercel.app`) from `team@abtalks.in` (override with `MAIL_FROM_EMAIL`), replies to `team@abtalks.in`:
 - booking confirmed (customer) and new booking (team), when a payment is verified
 - reminder (customer), the day before the session, by the daily job `/api/cron/daily` at 6 PM India time
 - thank-you (suggester) and new suggestion (team), when the guest form is sent
+- new Join Us request and new campus workshop enquiry (team only: those forms ask for no email)
 
 Each email is sent once (`*_sent_at` columns plus ABT-Mailer's own de-duplication). A failed send is retried by the next webhook or the daily job for up to 3 days.
 

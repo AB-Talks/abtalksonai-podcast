@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1 --port 4173",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "test": "node --experimental-strip-types --test tests/episode-sync.test.ts tests/studio.test.ts tests/admin-mail.test.ts"
+    "test": "node --experimental-strip-types --test tests/episode-sync.test.ts tests/studio.test.ts tests/admin-mail.test.ts tests/forms.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.0.0",

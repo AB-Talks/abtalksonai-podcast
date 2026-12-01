@@ -1,0 +1,242 @@
+/* Usability and accessibility layer (Nielsen heuristics audit). Loaded last; colours follow the existing theme. */
+
+/* ---------- Type scale: one H1 and H2 size everywhere ---------- */
+:root{--font-hero:48px}
+@media (max-width:1024px){:root{--font-hero:44px}}
+@media (max-width:640px){:root{--font-hero:36px}}
+@media (max-width:359px){:root{--font-hero:32px}}
+.home-page .home-hero h1,.home-page .home-hero h1 *{font-size:var(--font-hero)}
+.home-page .le h2,.home-page .cine-copy h2,.jt .jt-head h2{font-size:var(--font-h2)}
+.join-page .join-hero .join-hero-copy h1{font-size:var(--font-h1)}
+.site-footer .footer-col h3,.jt-group-label{font-size:12px}
+.gr-photo figcaption,.gr-photo figcaption a,.gr-stats dt{font-size:12px}
+
+/* ---------- Contrast: deeper shades of the same gold for text ---------- */
+body .signature{color:#8A6212}
+body main h1 em,body .host-facts strong,body .outcome-number,body .campus-outcomes .outcome-number,body .campus-outcomes li>span{color:#A87516}
+
+/* ---------- Comfortable targets ---------- */
+@media (min-width:1001px){
+ .site-nav .nav-inner nav a{padding-block:12px}
+ .site-nav .nav-inner nav a:after{bottom:8px}
+ .site-nav .nav-brand{display:inline-flex;align-items:center;min-height:44px}
+}
+.site-footer .footer-col a{min-height:32px;display:inline-flex;align-items:center;gap:8px}
+.site-footer .footer-col a svg{width:15px;height:15px;flex:none}
+.sort-select select{min-height:44px}
+
+/* ---------- Keyboard focus ---------- */
+:where(a,button,summary,select,[tabindex]):focus-visible{outline:2px solid #C18D2D;outline-offset:3px}
+
+/* ---------- Status: loading, notices and errors ---------- */
+.vg-media{background:linear-gradient(100deg,#1D1D1F 30%,#2C2C2F 50%,#1D1D1F 70%) 0 0/200% 100%}
+.video-frame{position:relative}
+.video-loading{position:absolute;z-index:1;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;text-align:center;pointer-events:none}
+.video-loading p{margin:0;max-width:34ch;font-size:14px;line-height:1.5;color:#FFFFFF}
+.video-loading a,.video-loading button{pointer-events:auto;color:#D8B46A}
+.video-loading button{min-height:36px;padding:0 16px;border:1px solid #D8B46A;border-radius:999px;background:transparent;cursor:pointer;font:600 14px var(--font-primary)}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#C18D2D}
+@media (prefers-reduced-motion:no-preference){
+ .spinner{animation:uxSpin .8s linear infinite}
+ .vg-media{animation:uxShimmer 1.6s linear 6}
+}
+@keyframes uxSpin{to{transform:rotate(360deg)}}
+@keyframes uxShimmer{to{background-position:-200% 0}}
+.site-notices{position:fixed;left:50%;top:calc(var(--nav-height) + 12px);transform:translateX(-50%);z-index:70;display:grid;gap:8px;width:min(560px,calc(100% - 24px));pointer-events:none}
+.site-notice{pointer-events:auto;display:flex;align-items:center;gap:12px;margin:0;padding:12px 16px;border-radius:12px;background:#171615;color:#FFFFFF;font-size:14px;line-height:1.5;box-shadow:0 12px 28px rgba(23,22,21,.25)}
+.site-notice a{color:#D8B46A}
+.site-notice button{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-left:auto;border:0;border-radius:8px;background:transparent;color:#FFFFFF;cursor:pointer}
+.page-error{display:grid;justify-items:center;gap:16px;padding-block:96px;text-align:center}
+.page-error div{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+
+/* ---------- Motion controls ---------- */
+.motion-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;border:1px solid #D2D2D7;border-radius:999px;background:#FFFFFF;color:#1D1D1F;cursor:pointer;font:600 13px var(--font-primary)}
+.motion-toggle:hover{border-color:#C18D2D;background:#F7F0E3}
+.hero-banner-wrap{position:relative}
+.hero-banner-wrap .motion-toggle{position:absolute;right:10px;bottom:10px;z-index:3;background:rgba(255,255,255,.92)}
+
+/* ---------- Skip the intro ---------- */
+.intro-skip{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:2;min-height:44px;padding:0 20px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(0,0,0,.35);color:#FFFFFF;cursor:pointer;font:600 14px var(--font-primary)}
+
+/* ---------- Help text and recovery actions ---------- */
+.search-help{margin:10px 4px 0;font-size:13px;line-height:1.5;color:#555555}
+.search-help kbd{padding:1px 7px;border:1px solid #D2D2D7;border-radius:5px;background:#FFFFFF;font:600 12px var(--font-primary)}
+@media (pointer:coarse){.search-help .search-key{display:none}}
+.clear-filters{min-height:44px;margin-right:auto;padding:0 14px;border:1px solid #D2D2D7;border-radius:999px;background:#FFFFFF;color:#1D1D1F;cursor:pointer;font:600 13px var(--font-primary)}
+.cf-progress{margin:0 0 10px;font-size:14px;font-weight:600;text-align:center;color:#555555}
+.cf-clear{display:block;min-height:44px;margin:8px auto 0;padding:0 16px;border:0;background:none;color:#555555;text-decoration:underline;cursor:pointer;font:500 14px var(--font-primary)}
+
+
+/* Gold headline words on pages whose own rules are more specific */
+body .join-page .join-hero h1 em,body main .page-hero h1 em,body main .page-hero h1 em *,body main .host-page-hero h1 em,body main .campus-page-hero h1 em{color:#A87516}
+.home-page .hero-scroll{font-size:12px}
+
+/* The longer "Conversations" label needs a wider slot in the bottom bar on the narrowest phones */
+@media (max-width:640px){.mobile-bottom-nav{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:359px){.mobile-bottom-nav{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,1fr) minmax(0,.9fr)}.mobile-bottom-nav>a,.mobile-bottom-nav>button{padding-inline:1px}}
+
+/* Remaining gold text on light backgrounds */
+body .jt .jt-head h2 em,body .campus-gallery-heading h3 em,body .campus-intro h2 em,body .story-heading h2 em,body .campus-outcomes ol li>span{color:#A87516}
+body .story-chapter-nav button span{color:#8A6212}
+/* The highlighted word keeps the same size as the rest of its headline */
+body .join-page .join-hero .join-hero-copy h1 em,body .join-page .join-hero h1 em{font-size:inherit;line-height:inherit}
+
+/* ---------- Compact footer (about half the previous height) ---------- */
+.site-footer .footer-grid{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));gap:12px 32px;padding:20px 0 16px;align-items:start}
+.site-footer .footer-col{gap:0}
+.site-footer .footer-grid .footer-col h3{margin:0 0 2px;line-height:1.4}
+.site-footer .footer-grid .footer-col a{min-height:28px;line-height:1.3}
+.site-footer .footer-col a:hover,.site-footer .footer-col a:focus-visible{color:#C18D2D}
+.site-footer .footer-col a{transition:color .25s ease,text-decoration-color .25s ease}
+/* Explore: two columns of three, read top to bottom */
+.site-footer .footer-grid nav.footer-col{display:grid;grid-template-columns:repeat(2,max-content);grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:36px;justify-content:start;justify-items:start}
+.site-footer .footer-grid nav.footer-col h3{grid-row:1;grid-column:1 / -1}
+.site-footer .footer-grid .footer-brand{gap:10px;padding:0}
+.footer-actions{display:flex}
+.site-footer .footer-actions button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid #4A4946;border-radius:999px;background:transparent;color:#FFFFFF;cursor:pointer;font:600 13px var(--font-primary);transition:color .25s,border-color .25s}
+.site-footer .footer-actions button:hover{border-color:#C18D2D;color:#C18D2D}
+.site-footer .footer-bottom{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding:4px 0 6px;border-top:1px solid rgba(255,255,255,.15)}
+.footer-help{color:#FFFFFF;font-size:13px;letter-spacing:normal;text-transform:none}
+.footer-help summary{display:flex;align-items:center;min-height:36px;cursor:pointer;font-weight:600}
+.footer-help summary:hover{color:#C18D2D}
+.footer-help ul{margin:0 0 8px;padding-left:18px;line-height:1.7;color:#D2D2D7}
+.footer-help ul a{color:#D8B46A}
+.footer-help:has(details[open]){order:3;flex-basis:100%}
+@media (max-width:900px){
+ .site-footer .footer-grid{grid-template-columns:minmax(0,1.9fr) repeat(3,minmax(0,1fr));gap:12px 16px}
+ .site-footer .footer-grid nav.footer-col{column-gap:20px}
+ .site-footer .footer-grid .footer-col a{min-height:32px}
+ .site-footer .footer-brand .wordmark{--wm:112px}
+}
+/* Phones: stacked groups, links side by side so the footer stays short */
+@media (max-width:640px){
+ .site-footer .footer-grid{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 0 10px}
+ .site-footer .footer-grid .footer-col:nth-child(n){grid-column:1;grid-row:auto}
+ .site-footer .footer-grid nav.footer-col{grid-template-columns:repeat(3,max-content);grid-template-rows:repeat(3,auto);column-gap:clamp(18px,7vw,40px)}
+ .site-footer .footer-grid .footer-col a{min-height:34px}
+ .site-footer .footer-grid .footer-col:not(nav):not(.footer-brand){display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:20px}
+ .site-footer .footer-grid .footer-col:not(nav):not(.footer-brand) h3{flex-basis:100%;margin:0}
+ .site-footer .footer-grid .footer-brand{flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+ .site-footer .footer-actions button{height:40px}
+ .site-footer .footer-bottom{flex-direction:column;align-items:flex-start;gap:0;padding:6px 0 8px}
+ .site-footer .footer-bottom .footer-credit{display:inline}
+ .footer-help:has(details[open]){order:0;flex-basis:auto}
+}
+.site-footer .footer-grid .footer-col a{white-space:nowrap}
+@media (min-width:641px) and (max-width:900px){.site-footer .footer-grid{grid-template-columns:repeat(4,max-content);justify-content:space-between}}
+/* Phones: keep the two copyright lines together, help below them */
+@media (max-width:640px){.site-footer .footer-bottom .footer-help{order:3}}
+
+/* ---------- Conversations hero: dark background, white type (this section only) ---------- */
+body main .page-hero.library-hero{background:#111111}
+body main .page-hero.library-hero::before,body main .page-hero.library-hero::after{display:none}
+body main .library-hero .kicker{color:#C18D2D}
+body main .library-hero .kicker::before{background:#C18D2D}
+body main .library-hero h1{color:#FFFFFF}
+body main .library-hero .hero-body p{color:#E5E5E5}
+body main .library-hero .search-field{background:#202020;border:1px solid #444444;color:#C18D2D;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+body main .library-hero .search-field:focus-within{border-color:#C18D2D}
+body main .library-hero .search-field>svg{color:#C18D2D}
+body main .library-hero .search-field input{color:#FFFFFF;caret-color:#FFFFFF}
+body main .library-hero .search-field input::placeholder{color:#BDBDBD;opacity:1}
+body main .library-hero .search-field .field-clear{color:#E5E5E5}
+body main .library-hero .search-field .field-submit{color:#C18D2D}
+body main .library-hero .search-field button:hover{background:rgba(193,141,45,.16);color:#D8B46A}
+body main .library-hero .search-field button:focus-visible{outline:2px solid #C18D2D;outline-offset:1px}
+body main .library-hero .search-help{color:#BDBDBD}
+body main .library-hero .search-help kbd{background:#202020;border-color:#444444;color:#FFFFFF}
+body main .library-hero .hero-banner-frame{border-color:#444444;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+/* Stacked screens: text, then search, then video */
+@media (max-width:1000px){
+ body main .page-hero.library-hero{padding-top:0;padding-bottom:36px}
+ body main .page-hero.library-hero .page-hero-media.hero-banner{order:2;grid-row:auto}
+ body main .page-hero.library-hero .hero-inner{padding-top:36px;padding-bottom:28px}
+}
+
+/* ---------- Conversations hero: studio photo background, as on the homepage ---------- */
+/* The overlay is darkest behind the text and light elsewhere so the studio stays visible. */
+body main .page-hero.library-hero{background:#0F0B08}
+body main .library-hero h1,body main .library-hero .kicker,body main .library-hero .hero-body p,body main .library-hero .search-help{text-shadow:0 1px 14px rgba(0,0,0,.55)}
+body main .library-hero .search-help{color:#E5E5E5}
+@media (min-width:1001px){
+ body main .page-hero.library-hero{min-height:clamp(560px,calc(100svh - var(--nav-height)),760px);align-items:center;align-content:center}
+}
+@media (max-width:1000px){
+}
+
+/* ---------- Conversations: filters sit directly under the hero ---------- */
+body main section.library{padding-top:48px}
+@media (max-width:640px){body main section.library{padding-top:28px}}
+
+/* ---------- Conversations hero: the homepage's layered parallax (--hs and --hp come from use-hero-motion) ---------- */
+.library-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;--px:.5;--py:.3}
+.library-bg img{width:100%;height:100%;object-fit:cover;object-position:calc(var(--px) * 100%) calc(var(--py) * 100%)}
+.library-bg:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,11,8,.92) 0%,rgba(15,11,8,.76) 26%,rgba(15,11,8,.34) 55%,rgba(15,11,8,.18) 100%)}
+body main .library-bg .hero-mic img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+@media (max-width:1000px){
+ .library-bg{--px:.38;--py:.5}
+ .library-bg:after{background:linear-gradient(180deg,rgba(15,11,8,.72) 0%,rgba(15,11,8,.6) 55%,rgba(15,11,8,.3) 80%,rgba(15,11,8,.55) 100%)}
+}
+@media (prefers-reduced-motion:no-preference){
+ /* Page-load sequence, in the homepage's order and timing */
+ .library-bg{animation:fadeIn .9s ease backwards}
+ body main .library-hero .kicker{animation:fadeIn .6s ease .05s backwards}
+ body main .library-hero h1{animation:riseIn .7s cubic-bezier(.23,1,.32,1) .15s backwards}
+ body main .library-hero .hero-body{animation:riseIn .7s cubic-bezier(.23,1,.32,1) .46s backwards}
+ body main .library-hero .search-field{animation:riseIn .7s cubic-bezier(.23,1,.32,1) .6s backwards}
+ body main .library-hero .search-help{animation:fadeIn .7s ease .74s backwards}
+ body:has(.intro-splash) .library-hero *{animation-play-state:paused}
+ /* Text drifts a little faster than the page; the photo (.hero-stage) lags behind it */
+ body main .library-hero .hero-copy{transform:translate3d(0,calc(var(--hs,0) * -.08px),0)}
+ body main .library-hero h1{transform:translate3d(0,calc(var(--hs,0) * -.025px),0)}
+ body main .library-hero .hero-body{transform:translate3d(0,calc(var(--hs,0) * -.012px),0);opacity:calc(1 - var(--hp,0) * .65)}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:768px) and (max-width:1000px){body main .library-hero .hero-copy{transform:translate3d(0,calc(var(--hs,0) * -.04px),0)}}
+/* Phones: only the photo drifts */
+@media (max-width:767px){body main .library-hero .hero-copy,body main .library-hero h1,body main .library-hero .hero-body{transform:none;opacity:1}}
+
+/* ---------- Guest cards: initials, profile cards and gentle motion ---------- */
+.guest-initials-tile{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(160deg,#242321,#111111);color:#C18D2D;font:700 2.4rem var(--font-primary);letter-spacing:.04em}
+.fv-card.is-static{cursor:default}
+.jgs-card small{display:block;margin-top:-8px;font-size:.8rem;line-height:1.4;color:#555555;overflow-wrap:anywhere}
+.jgs-photo img{transition:transform .5s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover){.jgs-card:hover .jgs-photo img{transform:scale(1.05)}}
+@media (prefers-reduced-motion:no-preference){
+ @supports (animation-timeline:view()){.vg-card{animation:guestIn linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}
+}
+@media (prefers-reduced-motion:reduce){.jgs-photo img{transition:none}.jgs-card:hover .jgs-photo img{transform:none}}
+@keyframes guestIn{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+
+/* ---------- Join Us hero: soft off-white ---------- */
+body .join-page .join-hero{background:#F7F5F0}
+
+/* ---------- LinkedIn badges: warm golden amber, right-hand side of each card ---------- */
+body .vg-card .li-badge,body .home-page .fv-item .li-badge{box-sizing:border-box;display:grid;place-items:center;width:32px;height:32px;border-radius:6px;background:#C18D2D;color:#FFFFFF;box-shadow:0 1px 3px rgba(29,29,31,.22),0 3px 8px rgba(29,29,31,.12);transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease}
+.vg-card .vg-links{grid-column:3;grid-row:1;justify-self:end;display:flex;gap:6px}
+.home-page .fv-item{position:relative}
+body .home-page .fv-item .li-badge{position:absolute;right:12px;bottom:12px;z-index:2}
+.home-page .fv-item .li-badge svg{width:18px;height:18px}
+/* A larger, invisible tap area around the small mark */
+.vg-card .li-badge::before,.home-page .fv-item .li-badge::before{content:'';position:absolute;inset:-5px}
+.vg-card .li-badge{position:relative}
+body .vg-card .li-badge:hover,body .vg-card .li-badge:focus-visible,body .home-page .fv-item .li-badge:hover,body .home-page .fv-item .li-badge:focus-visible{background:#C18D2D;color:#FFFFFF;transform:scale(1.1);box-shadow:0 0 0 3px rgba(193,141,45,.28),0 0 16px 3px rgba(193,141,45,.6)}
+.vg-card .li-badge:focus-visible,.home-page .fv-item .li-badge:focus-visible{outline:2px solid #8A6212;outline-offset:2px}
+@media (max-width:1023px){body .vg-card .li-badge{width:28px;height:28px}.vg-card .vg-links{gap:4px}}
+.fv:not(.is-seen) .li-badge{opacity:0}
+@media (prefers-reduced-motion:reduce){body .vg-card .li-badge,body .home-page .fv-item .li-badge{transition:none}body .vg-card .li-badge:hover,body .home-page .fv-item .li-badge:hover{transform:none}}
+
+/* ---------- A light shadow at every division between sections ----------
+   Each section gets a soft shade along its top edge, drawn over it so nothing moves. Where the section below
+   is dark (and would hide it), the shade sits along the bottom of the light section instead. */
+.site-nav{box-shadow:0 4px 18px -8px rgba(29,29,31,.18)}
+main{overflow-x:clip}
+main>:not(.home-page):not(.join-page),.home-page>*,.join-page>section{position:relative}
+main>:not(.home-page):not(.join-page):not(:first-child)::before,.home-page>:not(:first-child)::before,.join-page>section:not(:first-child)::before,
+main>:not(.home-page):not(.join-page):last-child::after,.join-page>section:last-child::after,
+main>:has(+ :is(.pfx,.jt,.library-hero))::after,.home-page>:has(+ .cine-cta)::after,.join-page>:has(+ .studio-px)::after{
+ content:'';position:absolute;z-index:5;left:calc(50% - 50vw);width:100vw;height:18px;pointer-events:none}
+main>:not(.home-page):not(.join-page):not(:first-child)::before,.home-page>:not(:first-child)::before,.join-page>section:not(:first-child)::before{
+ top:0;background:linear-gradient(180deg,rgba(29,29,31,.085),rgba(29,29,31,.025) 45%,rgba(29,29,31,0))}
+main>:not(.home-page):not(.join-page):last-child::after,.join-page>section:last-child::after,
+main>:has(+ :is(.pfx,.jt,.library-hero))::after,.home-page>:has(+ .cine-cta)::after,.join-page>:has(+ .studio-px)::after{
+ bottom:0;background:linear-gradient(0deg,rgba(29,29,31,.085),rgba(29,29,31,.025) 45%,rgba(29,29,31,0))}

@@ -46,7 +46,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .row .acts{display:grid;gap:8px}
 .row textarea{min-height:40px;resize:vertical}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid currentColor}
-.s-paid,.s-booked{color:var(--ok)}.s-created,.s-new,.s-contacted{color:var(--gold)}.s-conflict{color:var(--warn)}
+.s-paid,.s-booked,.s-done,.s-scheduled{color:var(--ok)}.s-created,.s-new,.s-contacted{color:var(--gold)}.s-conflict{color:var(--warn)}
 .s-cancelled,.s-refunded,.s-expired,.s-failed,.s-declined{color:var(--mute)}
 .test{color:var(--warn);font-size:12px;margin-left:6px}
 .empty{color:var(--mute);padding:30px 0;text-align:center}
@@ -71,6 +71,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
   <nav class="tabs" role="tablist">
     <button role="tab" id="tabBookings" aria-selected="true" type="button">Studio bookings <b id="cntBookings">0</b></button>
     <button role="tab" id="tabGuests" aria-selected="false" type="button">Guest suggestions <b id="cntGuests">0</b></button>
+    <button role="tab" id="tabJoin" aria-selected="false" type="button">Join Us requests <b id="cntJoin">0</b></button>
+    <button role="tab" id="tabCampus" aria-selected="false" type="button">Campus enquiries <b id="cntCampus">0</b></button>
   </nav>
 
   <section id="bookings">
@@ -96,6 +98,24 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
     </div>
     <div class="list" id="gList"></div>
   </section>
+
+  <section id="join" hidden>
+    <div class="bar">
+      <select id="jStatus" aria-label="Status"><option value="">All statuses</option><option>new</option><option>contacted</option><option>booked</option><option>declined</option></select>
+      <input id="jSearch" type="search" placeholder="Search name, location, phone" aria-label="Search Join Us requests">
+      <button class="btn" id="jRefresh" type="button">Refresh</button>
+    </div>
+    <div class="list" id="jList"></div>
+  </section>
+
+  <section id="campus" hidden>
+    <div class="bar">
+      <select id="cStatus" aria-label="Status"><option value="">All statuses</option><option>new</option><option>contacted</option><option>scheduled</option><option>done</option><option>declined</option></select>
+      <input id="cSearch" type="search" placeholder="Search institute, name, phone" aria-label="Search campus enquiries">
+      <button class="btn" id="cRefresh" type="button">Refresh</button>
+    </div>
+    <div class="list" id="cList"></div>
+  </section>
 </main>
 
 <script>
@@ -109,7 +129,8 @@ const time=d=>new Date(d).toLocaleTimeString("en-IN",{...IST,hour:"numeric",minu
 const stamp=d=>new Date(d).toLocaleString("en-IN",{...IST,day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true});
 const PKG={record:"Record",full:"Full Production",office:"Office day"};
 const ROOM={"set-1":"Set One","set-2":"Set Two","office":"Office"};
-let email="",bookings=[],guests=[];
+let email="",bookings=[],guests=[],joins=[],campus=[];
+const dayOnly=iso=>new Date(iso+"T00:00:00+05:30").toLocaleDateString("en-IN",{...IST,weekday:"short",day:"numeric",month:"short",year:"numeric"});
 
 async function api(path,opts={}){
   const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})},credentials:"same-origin"});
@@ -138,12 +159,13 @@ $("back").onclick=()=>{$("codeForm").hidden=true;$("emailForm").hidden=false;msg
 $("logout").onclick=async()=>{await fetch("/api/admin/session",{method:"DELETE"});showLogin()};
 
 /* ---------- tabs ---------- */
+const TABS={b:["tabBookings","bookings"],g:["tabGuests","guests"],j:["tabJoin","join"],c:["tabCampus","campus"]};
 function tab(which){
-  $("tabBookings").setAttribute("aria-selected",which==="b");$("tabGuests").setAttribute("aria-selected",which==="g");
-  $("bookings").hidden=which!=="b";$("guests").hidden=which!=="g";
+  if(!TABS[which])which="b";
+  for(const [k,[btn,sec]] of Object.entries(TABS)){$(btn).setAttribute("aria-selected",k===which);$(sec).hidden=k!==which}
   try{localStorage.setItem("abtAdminTab",which)}catch{}
 }
-$("tabBookings").onclick=()=>tab("b");$("tabGuests").onclick=()=>tab("g");
+for(const [k,[btn]] of Object.entries(TABS))$(btn).onclick=()=>tab(k);
 
 /* ---------- bookings ---------- */
 async function loadBookings(){
@@ -211,11 +233,67 @@ $("gList").addEventListener("change",async e=>{
 });
 $("gStatus").onchange=drawGuests;$("gSearch").oninput=drawGuests;$("gRefresh").onclick=loadGuests;
 
+/* ---------- Join Us requests and campus enquiries: same shape, own fields ---------- */
+const statusSelect=(list,cur)=>`<select data-act="status" aria-label="Status">${list.map(s=>`<option${s===cur?" selected":""}>${s}</option>`).join("")}</select>`;
+const noteBox=n=>`<textarea data-act="note" rows="2" placeholder="Team note" aria-label="Team note">${esc(n||"")}</textarea><span class="saved"></span>`;
+const telLink=(dial,phone)=>{const n=(dial+phone).replace(/[^+\d]/g,"");return `<a href="tel:${esc(n)}">${esc(dial)} ${esc(phone)}</a>`};
+
+async function loadJoin(){
+  $("jList").innerHTML='<p class="empty">Loading…</p>';
+  try{const d=await api("/api/admin/join");joins=d.requests;$("cntJoin").textContent=d.stats.new_count;drawJoin()}
+  catch(err){$("jList").innerHTML='<p class="empty">'+esc(err.message)+"</p>"}
+}
+function drawJoin(){
+  const q=$("jSearch").value.trim().toLowerCase(),st=$("jStatus").value;
+  const list=joins.filter(r=>(!st||r.status===st)&&(!q||[r.name,r.location,r.phone,r.linkedin].join(" ").toLowerCase().includes(q)));
+  if(!list.length){$("jList").innerHTML='<p class="empty">No Join Us requests here yet.</p>';return}
+  $("jList").innerHTML=list.map(r=>`<article class="row" data-id="${r.id}">
+      <div><span class="k">Name</span><span class="main">${esc(r.name)}</span><br><a href="${esc(r.linkedin)}" target="_blank" rel="noopener">LinkedIn profile</a><br>${telLink(r.dial,r.phone)}</div>
+      <div><span class="k">Available</span>${(r.dates||[]).map(d=>esc(dayOnly(d))).join("<br>")}</div>
+      <div><span class="k">Location and mode</span>${esc(r.location)}<br>${esc(r.mode)}<br><span class="k">Received ${esc(stamp(r.created_at))}</span><span class="pill s-${esc(r.status)}">${esc(r.status)}</span></div>
+      <div class="acts">${statusSelect(["new","contacted","booked","declined"],r.status)}${noteBox(r.admin_note)}</div>
+    </article>`).join("");
+}
+
+async function loadCampus(){
+  $("cList").innerHTML='<p class="empty">Loading…</p>';
+  try{const d=await api("/api/admin/campus");campus=d.enquiries;$("cntCampus").textContent=d.stats.new_count;drawCampus()}
+  catch(err){$("cList").innerHTML='<p class="empty">'+esc(err.message)+"</p>"}
+}
+function drawCampus(){
+  const q=$("cSearch").value.trim().toLowerCase(),st=$("cStatus").value;
+  const list=campus.filter(r=>(!st||r.status===st)&&(!q||[r.institute,r.name,r.phone].join(" ").toLowerCase().includes(q)));
+  if(!list.length){$("cList").innerHTML='<p class="empty">No campus enquiries here yet.</p>';return}
+  $("cList").innerHTML=list.map(r=>`<article class="row" data-id="${r.id}">
+      <div><span class="k">Institute / university</span><span class="main">${esc(r.institute)}</span></div>
+      <div><span class="k">Contact</span>${esc(r.name)}<br>${telLink(r.dial,r.phone)}</div>
+      <div><span class="k">Preferred date and mode</span>${esc(dayOnly(r.preferred_date))}<br>${esc(r.mode)}<br><span class="k">Received ${esc(stamp(r.created_at))}</span><span class="pill s-${esc(r.status)}">${esc(r.status)}</span></div>
+      <div class="acts">${statusSelect(["new","contacted","scheduled","done","declined"],r.status)}${noteBox(r.admin_note)}</div>
+    </article>`).join("");
+}
+
+/** Saves a status or note change on a Join Us or campus row. */
+function wireList(listId,path,key,getRows,setRow,redraw,countId){
+  $(listId).addEventListener("change",async e=>{
+    const row=e.target.closest(".row");if(!row)return;const act=e.target.dataset.act;if(!act)return;
+    const body={id:row.dataset.id};if(act==="status")body.status=e.target.value;else body.admin_note=e.target.value;
+    const s=row.querySelector(".saved");s.textContent="Saving…";s.style.color="";
+    try{const d=await api(path,{method:"PATCH",body:JSON.stringify(body)});setRow(body.id,d[key]);s.textContent="Saved";
+      $(countId).textContent=getRows().filter(r=>r.status==="new").length;
+      if(act==="status")redraw();
+    }catch(err){s.textContent=err.message;s.style.color="var(--bad)"}
+  });
+}
+wireList("jList","/api/admin/join","request",()=>joins,(id,r)=>{const i=joins.findIndex(x=>x.id===id);if(i>=0)joins[i]=r},drawJoin,"cntJoin");
+wireList("cList","/api/admin/campus","enquiry",()=>campus,(id,r)=>{const i=campus.findIndex(x=>x.id===id);if(i>=0)campus[i]=r},drawCampus,"cntCampus");
+$("jStatus").onchange=drawJoin;$("jSearch").oninput=drawJoin;$("jRefresh").onclick=loadJoin;
+$("cStatus").onchange=drawCampus;$("cSearch").oninput=drawCampus;$("cRefresh").onclick=loadCampus;
+
 /* ---------- start ---------- */
 function start(who){
   email=who;$("whoEmail").textContent=who;$("who").hidden=false;$("login").hidden=true;$("app").hidden=false;
   let t="b";try{t=localStorage.getItem("abtAdminTab")||"b"}catch{}
-  tab(t);loadBookings();loadGuests();
+  tab(t);loadBookings();loadGuests();loadJoin();loadCampus();
 }
 fetch("/api/admin/session",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>d?start(d.email):showLogin()).catch(showLogin);
 }

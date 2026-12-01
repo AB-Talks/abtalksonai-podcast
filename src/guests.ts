@@ -122,6 +122,16 @@ export const guestDirectory: Guest[] = [
     ]
   },
   {
+    "name": "Commander Ram",
+    "conversations": [
+      {
+        "title": "Life Inside a Submarine: No Sunlight, Tight Spaces & Life-Threatening Risks",
+        "url": "https://www.youtube.com/watch?v=8UWedEcdUAk",
+        "source": "https://www.youtube.com/watch?v=8UWedEcdUAk"
+      }
+    ]
+  },
+  {
     "name": "David Brown",
     "conversations": [
       {
@@ -288,6 +298,16 @@ export const guestDirectory: Guest[] = [
         "title": "From Google to Microsoft: AI, Copilot, GenAI & Future of Work | Career & Big Tech Insights",
         "url": "https://www.youtube.com/watch?v=8hxy1D-lht8",
         "source": "https://www.youtube.com/watch?v=8hxy1D-lht8"
+      }
+    ]
+  },
+  {
+    "name": "Neeraj Bansal",
+    "conversations": [
+      {
+        "title": "Will AI Make Millions Jobless? AI, Engineering & the Skills You Need",
+        "url": "https://www.youtube.com/watch?v=7WzSpSLDAlk",
+        "source": "https://www.youtube.com/watch?v=7WzSpSLDAlk"
       }
     ]
   },
