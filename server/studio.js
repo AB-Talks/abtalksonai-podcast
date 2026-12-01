@@ -90,6 +90,9 @@ export function db(){
   return neon(url);
 }
 
+/** Online payment runs only when STUDIO_PAYMENTS is "on". Otherwise the page takes booking requests and the team calls back. */
+export function paymentsOn(env=process.env){return String(env.STUDIO_PAYMENTS||'').trim().toLowerCase()==='on'}
+
 export function razorpayKeys(){
   const id=process.env.RAZORPAY_KEY_ID,secret=process.env.RAZORPAY_KEY_SECRET;
   if(!id||!secret)return null;

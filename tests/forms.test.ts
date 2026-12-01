@@ -40,3 +40,21 @@ test('team emails carry every detail, escape input, and use an id per row and re
   assert.match(k.text,/Fri, 15 January 2027/);
   assert.ok(j.html.includes('href="https://linkedin.com/in/asha-rao"'));
 });
+
+test('online payment runs only when STUDIO_PAYMENTS is on; otherwise the page takes requests',async()=>{
+  const {paymentsOn}=await import('../server/studio.js');
+  assert.equal(paymentsOn({}),false);assert.equal(paymentsOn({STUDIO_PAYMENTS:'off'}),false);
+  assert.equal(paymentsOn({STUDIO_PAYMENTS:' ON '}),true);
+});
+
+test('a Studio request emails the customer that the team will reach out, and alerts the team',async()=>{
+  const {studioRequestMail,teamStudioRequestMail}=await import('../server/mail.js');
+  const r={id:'r1',package:'full',resource:'set-2',starts_at:'2026-12-05T05:30:00Z',ends_at:'2026-12-05T07:30:00Z',name:'Asha <Rao>',email:'asha@example.com',phone:'+919876543210',amount_inr:3999};
+  const c=studioRequestMail(r);
+  assert.equal(c.to,'asha@example.com');assert.equal(c.id,'studio-request-r1');
+  assert.match(c.text,/Nothing is booked or charged yet/);assert.match(c.text,/reach out to you within 24 hours/);
+  assert.match(c.text,/Full Production/);assert.match(c.text,/11:00 AM to 1:00 PM/);
+  assert.ok(c.html.includes('Asha'));assert.ok(!c.html.includes('<Rao>'));
+  const t=teamStudioRequestMail(r,'team@abtalks.in');
+  assert.equal(t.id,'studio-request-team-r1-team@abtalks.in');assert.match(t.text,/\+919876543210/);assert.match(t.text,/not held/);
+});

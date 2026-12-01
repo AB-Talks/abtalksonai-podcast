@@ -450,21 +450,21 @@ footer .legal a{color:var(--mute)}footer .legal a:hover{color:var(--ink)}
 <section class="band booking" id="book" data-k="book"><div class="wrap">
   <div class="head" data-r>
     <div><div class="rule"></div><h2>Reserve your <em>session</em></h2></div>
-    <p class="lead">Sessions run from 9 AM to 10 PM, every day of the week. Your reservation is confirmed once payment is received.</p>
+    <p class="lead" data-copy="intro">Sessions run from 9 AM to 10 PM, every day of the week. Choose a time and send a request; our team will reach out to confirm it.</p>
   </div>
   <div class="flow" data-r style="--d:120">
     <div>
       <div class="step"><h3><i>i.</i>Choose a package</h3><div class="opts" id="pkgOpts"></div></div>
       <div class="step" id="setStep"><h3><i>ii.</i>Choose a set</h3><div class="opts" id="setOpts"></div></div>
       <div class="step"><h3><i id="n3">iii.</i>Choose a date and time</h3><div id="cal"></div></div>
-      <div class="step off" id="payStep"><h3><i id="n4">iv.</i>Confirm and pay</h3>
-        <p class="lead" style="font-size:15px">Pay securely by UPI, card or net banking. Your receipt follows by email.</p>
+      <div class="step off" id="payStep"><h3><i id="n4">iv.</i><span data-copy="step">Send your request</span></h3>
+        <p class="lead" style="font-size:15px" data-copy="stepLead">No payment now. Our team will reach out within 24 hours by phone or email to confirm your time and how to pay.</p>
         <form id="who" class="who" novalidate>
           <label>Name<input name="name" autocomplete="name" required maxlength="80"></label>
           <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
           <label>Phone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="16" placeholder="10-digit mobile"></label>
         </form>
-        <div style="margin-top:22px"><button class="btn solid" id="payBtn" type="button" aria-disabled="true">Pay</button></div>
+        <div style="margin-top:22px"><button class="btn solid" id="payBtn" type="button" aria-disabled="true">Request booking</button></div>
         <p class="note" id="payNote" role="status"></p>
       </div>
     </div>
@@ -472,7 +472,7 @@ footer .legal a{color:var(--mute)}footer .legal a:hover{color:var(--ink)}
       <h3>Your reservation</h3>
       <dl><dt>Package</dt><dd id="sPkg"></dd><dt id="sSetL">Set</dt><dd id="sSet"></dd><dt>Duration</dt><dd id="sDur"></dd><dt>When</dt><dd id="sWhen">Not chosen</dd></dl>
       <div class="tot"><span>Total</span><b id="sTot"></b></div>
-      <p class="done" id="done">Time chosen. Complete payment to confirm.</p>
+      <p class="done" id="done" data-copy="done">Time chosen. Send your request to reserve it.</p>
       <p class="note" style="margin:0">Questions: team@abtalks.in</p>
     </aside>
   </div>
@@ -507,7 +507,7 @@ footer .legal a{color:var(--mute)}footer .legal a:hover{color:var(--ink)}
     <details><summary>Studio time and recording time, what is the difference?</summary><p>Studio time is how long the set is yours, including setup, sound checks and a warm-up conversation. Recording time is the footage captured within it.</p></details>
     <details><summary>What does Full Production include?</summary><p>A professionally edited episode, a thumbnail design, three reels of up to one minute each and a cinematic teaser of up to one minute. The edit does not include B-roll or subtitles.</p></details>
     <details><summary>Can two shows record at the same time?</summary><p>Yes. There are two sets, and each is reserved separately.</p></details>
-    <details><summary>How is payment taken?</summary><p>Once you choose a time, you pay online by UPI, card or net banking. Your session is confirmed when payment is received.</p></details>
+    <details><summary>How is payment taken?</summary><p data-copy="faq">Send a request for the time you want. Our team calls or emails you to confirm it and shares how to pay. Your session is confirmed when payment is received.</p></details>
   </div>
 </div></section>
 
@@ -717,7 +717,12 @@ page();requestAnimationFrame(loop);
 /* ---------- booking ---------- */
 /* Live availability comes from /api/studio/slots; the server re-checks price and time before taking payment. */
 const IST=330*60000,HOLD_MS=14*60000;
-let avail=null,busyLoad=null,day=0,pick=null,paying=false,held=null,booked=false,rzpLoad=null;
+let avail=null,busyLoad=null,day=0,pick=null,paying=false,held=null,booked=false,rzpLoad=null,mode="request";
+/* "request": no payment, the team calls back. "pay": Razorpay checkout. The server decides (STUDIO_PAYMENTS). */
+const PAY_COPY={intro:"Sessions run from 9 AM to 10 PM, every day of the week. Your reservation is confirmed once payment is received.",
+  step:"Confirm and pay",stepLead:"Pay securely by UPI, card or net banking. Your receipt follows by email.",
+  done:"Time chosen. Complete payment to confirm.",faq:"Once you choose a time, you pay online by UPI, card or net banking. Your session is confirmed when payment is received."};
+function applyMode(){if(mode==="pay")document.querySelectorAll("[data-copy]").forEach(e=>{const t=PAY_COPY[e.dataset.copy];if(t)e.textContent=t})}
 const istDate=t=>new Date(t+IST).toISOString().slice(0,10);
 const at=(date,h)=>Date.parse(`${date}T${String(h).padStart(2,"0")}:00:00+05:30`);
 const hourLabel=h=>(h%12||12)+":00 "+(h<12?"AM":"PM");
@@ -730,6 +735,7 @@ function loadBusy(force){
     .then(d=>{
       /* The server's prices win, so a test price set in Vercel shows here too. */
       let changed=false;for(const k in PKGS){const sp=d.packages&&d.packages[k];if(sp&&sp.price!==PKGS[k].price){PKGS[k].price=sp.price;changed=true}}
+      if(d.mode==="pay"&&mode!=="pay"){mode="pay";applyMode();changed=true}
       if(changed){opts();summary()}
       return (avail={...d,busy:d.busy.map(b=>({r:b.resource,s:Date.parse(b.starts_at),e:Date.parse(b.ends_at)}))});
     })
@@ -752,10 +758,10 @@ function summary(){
   $("sDur").textContent=office?"Full day":p.hours+(p.hours>1?" hours":" hour");
   $("sWhen").textContent=st.when||"Not chosen";$("sTot").textContent=inr(p.price);
   const ready=!!pick&&!booked,b=$("payBtn");
-  b.textContent=paying?"Please wait…":"Pay "+inr(p.price);
+  b.textContent=paying?"Please wait…":mode==="pay"?"Pay "+inr(p.price):"Request booking";
   b.setAttribute("aria-disabled",String(!ready||paying));
   $("payStep").classList.toggle("off",!pick&&!booked);
-  if(!paying&&!booked)note(pick?"Secure checkout by Razorpay. Your time is held for 15 minutes while you pay.":"Choose a date and time first.");
+  if(!paying&&!booked)note(!pick?"Choose a date and time first.":mode==="pay"?"Secure checkout by Razorpay. Your time is held for 15 minutes while you pay.":"Nothing is charged now. We will call you to confirm.");
   $("done").style.display=ready?"block":"none";
 }
 function calendar(){
@@ -838,7 +844,27 @@ async function confirmPay(r){
     $("booked").focus();summary();loadBusy(true).catch(()=>{});
   }catch(e){paying=false;note(e.message||"We received your payment but could not confirm it here. We will email you shortly.")}
 }
-$("payBtn").onclick=pay;
+async function requestBooking(){
+  if(paying||!pick||booked)return;
+  const who=details();if(!who){note("Please fill in your name, email and phone.");return}
+  paying=true;summary();note("Sending your request…");
+  try{
+    const res=await fetch("/api/studio/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pkg:st.pkg,set:st.set,date:pick.date,hour:pick.hour,...who})});
+    const d=await res.json().catch(()=>({}));
+    if(!res.ok){
+      if(res.status===409){await loadBusy(true).catch(()=>{});pick=null;st.when="";draw()}
+      throw new Error(d.error||"Could not send your request. Please try again.");
+    }
+    booked=true;paying=false;$("who").hidden=true;$("payBtn").hidden=true;note("");
+    const what=PKGS[st.pkg].name+(st.pkg==="office"?"":", Set "+(st.set==="1"?"One":"Two"))+", "+st.when;
+    const first=who.name.trim().split(" ")[0];
+    const box=document.createElement("div");box.className="confirmed";box.id="booked";box.tabIndex=-1;
+    box.innerHTML='<h3>Request received</h3><p class="lead" style="font-size:15px"></p>';
+    box.querySelector("p").textContent=`Thank you, ${first}. We have your request for ${what}. Our team will reach out within 24 hours on ${who.phone.trim()} or ${who.email.trim()} to confirm it. Nothing is charged yet, and a copy is on its way to your email.`;
+    $("payStep").appendChild(box);box.focus();summary();
+  }catch(e){paying=false;summary();note(e.message||"Could not send your request. Please try again.")}
+}
+$("payBtn").onclick=()=>mode==="pay"?pay():requestBooking();
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-p]:not(a),[data-s],[data-pkg],[data-set]");
   if(t){

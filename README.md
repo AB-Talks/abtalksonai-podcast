@@ -59,7 +59,9 @@ Webhook: Razorpay Dashboard → Webhooks → `https://www.abtalks.in/api/razorpa
 
 ### Admin and automatic emails
 
-`/admin` lists Studio bookings, guest suggestions, Join Us requests and campus workshop enquiries, with status changes and team notes. Sign-in is by a 6-digit code emailed to addresses in `ADMIN_EMAILS`; the session lasts 7 days.
+While `STUDIO_PAYMENTS` is not `on`, the Studio page takes booking requests instead of payment: the customer gets a "we will reach out" email, the team gets an alert, and requests appear in the admin. Set `STUDIO_PAYMENTS=on` in Vercel (and redeploy) once Razorpay approves abtalks.in.
+
+`/admin` lists Studio requests, Studio bookings, guest suggestions, Join Us requests and campus workshop enquiries, with status changes and team notes. Sign-in is by a 6-digit code emailed to addresses in `ADMIN_EMAILS`; the session lasts 7 days.
 
 Emails go through ABTalks' own ABT-Mailer (`https://abt-mailer.vercel.app`) from `team@abtalks.in` (override with `MAIL_FROM_EMAIL`), replies to `team@abtalks.in`:
 - booking confirmed (customer) and new booking (team), when a payment is verified
