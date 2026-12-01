@@ -1,0 +1,94 @@
+/*
+ * Typography system (Inter, Udemy-style hierarchy). Loaded last. It only sets font-family, size,
+ * weight, line-height and letter-spacing. Layout, colour, images and behaviour are untouched.
+ */
+
+/* ---------- Tokens ---------- */
+:root{
+ --font-primary:"Inter",Arial,sans-serif;
+ --serif:var(--font-primary);--sans:var(--font-primary);
+
+ --font-hero:56px;--font-h1:44px;--font-h2:32px;--font-h3:24px;--font-h4:20px;
+ --font-subheading:18px;--font-body:16px;--font-nav:16px;
+ --font-card-title:20px;--font-guest:16px;--font-designation:14px;
+ --font-button:14px;--font-small:14px;--font-caption:12px;
+
+ --weight-bold:700;--weight-semibold:600;--weight-medium:500;--weight-regular:400;
+ --lh-hero:1.08;--lh-heading:1.2;--lh-sub:1.4;--lh-body:1.6;--lh-nav:1.4;--lh-button:1.2;
+ --ls-heading:-.03em;--ls-label:.12em;
+}
+@media (max-width:1024px){:root{--font-hero:48px;--font-h1:40px;--font-h2:30px;--font-h3:22px;--font-card-title:18px}}
+@media (max-width:640px){:root{--font-hero:36px;--font-h1:32px;--font-h2:26px;--font-h3:21px;--font-h4:18px;--font-subheading:16px;--font-body:15px;--font-nav:14px;--font-card-title:17px;--font-guest:15px}}
+
+/* ---------- Base ---------- */
+html,body,button,input,textarea,select{font-family:var(--font-primary)}
+body{font-size:var(--font-body);font-weight:var(--weight-regular);line-height:var(--lh-body);letter-spacing:normal}
+p{font-size:var(--font-body);line-height:var(--lh-body);font-weight:var(--weight-regular);letter-spacing:normal}
+h1,h2,h3,h4{font-family:var(--font-primary);letter-spacing:var(--ls-heading);line-height:var(--lh-heading);overflow-wrap:break-word}
+h1{font-size:var(--font-h1);font-weight:var(--weight-bold)}
+h2{font-size:var(--font-h2);font-weight:var(--weight-bold)}
+h3{font-size:var(--font-h3);font-weight:var(--weight-bold)}
+h4{font-size:var(--font-h4);font-weight:var(--weight-semibold);letter-spacing:-.01em}
+
+/* ---------- Hero and page titles ---------- */
+.home-hero h1,.home-hero h1 *{font-size:var(--font-hero);font-weight:var(--weight-bold);line-height:var(--lh-hero);letter-spacing:var(--ls-heading);word-spacing:0}
+.page-hero h1,.host-page-hero h1,.campus-page-hero h1,.guests-hero h1,.library-hero h1{font-size:var(--font-h1);font-weight:var(--weight-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading)}
+.host-facts strong{font-size:var(--font-h1);font-weight:var(--weight-bold);line-height:1.1;letter-spacing:var(--ls-heading)}
+
+/* ---------- Section headings (H2) ---------- */
+.section-head h2,.learn-head h2,.globe-head h2,.journey-head h2,.cta-copy h2,.ideas-copy h2,.story-heading h2,.campus-intro h2,.pillars h2,.featured h2,.directory-heading h3,.campus-gallery-heading h3,.featured-voices-heading,.ideas-banner h2,.global-guests .globe-head h2{font-size:var(--font-h2);font-weight:var(--weight-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading)}
+.pull-quote p{font-size:var(--font-h2);font-weight:var(--weight-semibold);line-height:1.25;letter-spacing:var(--ls-heading)}
+
+/* ---------- H3 ---------- */
+.globe-panel>h3,.learn-panel h3,.episode-notes h3,.dialog-heading h2,.story-chapter h3,.empty-state h3,.guest-dialog h2,.globe-stats dd,.outcome-number,.footer-col h3+*{font-size:var(--font-h3);font-weight:var(--weight-bold);line-height:var(--lh-heading);letter-spacing:var(--ls-heading)}
+.footer-col h3+*{font-size:inherit}
+.globe-stats dd{font-size:var(--font-h3)}
+
+/* ---------- H4 and card titles ---------- */
+.collection-banner strong,.journey-card-final strong{font-size:var(--font-h4);font-weight:var(--weight-semibold);line-height:var(--lh-heading);letter-spacing:-.01em}
+.episode-body h3,.learn-card h3,.pillars h3,.featured-cover+* h3{font-size:var(--font-card-title);font-weight:var(--weight-semibold);line-height:1.3;letter-spacing:-.01em}
+
+/* ---------- Subheadings ---------- */
+.home-hero-lede,.hero-subtitle,.host-short-intro,.learn-head p,.journey-head p,.cta-copy p,.hero-body p,.section-head p,.directory-heading p{font-size:var(--font-subheading);font-weight:var(--weight-medium);line-height:var(--lh-sub);letter-spacing:normal}
+.home-hero-lede *,.hero-body p *{font-size:inherit;font-weight:inherit}
+
+/* ---------- Navigation ---------- */
+.site-nav nav a,.site-nav nav.open a{font-size:var(--font-nav);font-weight:var(--weight-medium);line-height:var(--lh-nav);letter-spacing:normal}
+.footer-col a{font-size:var(--font-body);font-weight:var(--weight-regular);line-height:var(--lh-nav)}
+
+/* ---------- Buttons ---------- */
+.btn,.btn-lg,.btn-gold,.btn-outline,.btn-quiet,.btn-gold-text,.nav-youtube,.underline-link,.text-link,.directory-toggle,.filter-chips button,.sort-select select,.globe-tabs button,.episode-view-tabs button,.learn-link,.notify-action,.latest-pill-play{font-size:var(--font-button);font-weight:var(--weight-semibold);line-height:var(--lh-button);letter-spacing:normal}
+.footer-bottom a{font-size:var(--font-small)}
+
+/* ---------- People ---------- */
+.person-text strong,.directory-person strong,.guest-grid .person-text strong,.globe-guests-list strong,.latest-pill strong,.journey-card strong,.globe-place strong{font-size:var(--font-guest);font-weight:var(--weight-semibold);line-height:1.35;letter-spacing:normal}
+.person-text small,.directory-person small,.episode-guest,.globe-guests-list span,.globe-guests-list button{font-size:var(--font-designation);font-weight:var(--weight-regular);line-height:1.5;letter-spacing:normal}
+.episode-guest{font-weight:var(--weight-regular)}
+
+/* ---------- Small text ---------- */
+.library-status,.episode-length,.player-bottom,.chapter-note,.footer-bottom,.footer-bottom span,.featured-byline,.globe-basis,.learn-source,.guest-dialog small,.directory-count,.globe-place,.globe-info p,.globe-placeholder p,.learn-block li,.learn-block p,.learn-card p,.journey-head small,.story-chapter>p,.pillars p,.directory-heading p,.campus-details span,.host-facts span,.outcome p,.hero-copy small,.featured-summary,.collection-banner p{font-size:var(--font-small);font-weight:var(--weight-regular);line-height:var(--lh-body);letter-spacing:normal}
+.featured-byline{font-weight:var(--weight-semibold);font-size:var(--font-guest)}
+.featured-summary{font-size:var(--font-body)}
+code{font-family:var(--font-primary);font-size:var(--font-small)}
+
+/* ---------- Captions and labels ---------- */
+.kicker,.micro-label,.episode-topic,.featured-topic,.topic-tag,.footer-col h3,.latest-pill-label,.globe-stats dt,.globe-place em,.learn-block h4,.globe-placeholder strong,.globe-tip,.guest-initials,.mobile-bottom-nav>a,.mobile-bottom-nav>button,.journey-card span,.globe-caption,.wordmark small,.footer-credit{font-size:var(--font-caption);font-weight:var(--weight-medium);line-height:1.4}
+.kicker,.micro-label,.episode-topic,.featured-topic,.topic-tag,.footer-col h3,.latest-pill-label,.globe-stats dt,.globe-place em,.learn-block h4,.globe-placeholder strong{text-transform:uppercase;letter-spacing:var(--ls-label)}
+.globe-tip,.journey-card span,.globe-caption,.footer-credit,.guest-initials,.mobile-bottom-nav>a,.mobile-bottom-nav>button{letter-spacing:normal;text-transform:none}
+
+/* ---------- Specificity patches for components that set their own sizes ---------- */
+.person-row .person-text strong,.guest-grid .person-text strong,.person-card .person-text strong{font-size:var(--font-guest);font-weight:var(--weight-semibold);line-height:1.35}
+.person-row .person-text small,.guest-grid .person-text small,.person-card .person-text small{font-size:var(--font-designation);font-weight:var(--weight-regular);line-height:1.5}
+.home-hero .kicker,.page-hero .kicker,.kicker{font-size:var(--font-caption);font-weight:var(--weight-medium);letter-spacing:var(--ls-label)}
+.footer-credit strong{font-weight:var(--weight-semibold);font-size:inherit}
+.globe-placeholder code,.learn-placeholder code,.globe-info code{font-size:var(--font-small)}
+.pillars li p,.learn-block li{font-size:var(--font-small);line-height:var(--lh-body)}
+.host-colour-media button>span,.portrait-colour-hint,.pointer-hint,.touch-hint{font-size:var(--font-caption);font-weight:var(--weight-medium)}
+body .story-bottom>span,body .campus-host-note,body details>summary,body .campus-details span,body .campus-photo figcaption{font-size:var(--font-small);font-weight:var(--weight-regular);line-height:var(--lh-body);letter-spacing:normal}
+body details>summary{font-weight:var(--weight-medium)}
+body .story-chapter header span,body .story-chapter-nav button,body .story-chapter-nav button>span,body .story-chapter>span,body .campus-photo figcaption span,body .story-chapter .chapter-meta{font-size:var(--font-caption);font-weight:var(--weight-medium);line-height:1.4}
+body .featured .featured-topic,body .featured-copy .featured-topic{font-size:var(--font-caption);font-weight:var(--weight-medium);letter-spacing:var(--ls-label)}
+body .featured .featured-byline,body .featured-copy .featured-byline{font-size:var(--font-guest);font-weight:var(--weight-semibold)}
+body .host-page-hero .host-colour-media button>span,body .host-colour-media button>span{font-size:var(--font-caption);font-weight:var(--weight-medium)}
+body .chapter-top span,body .chapter-top{font-size:var(--font-caption);font-weight:var(--weight-medium);line-height:1.4}
+body .phone-details summary{font-size:var(--font-small);font-weight:var(--weight-medium);line-height:var(--lh-body)}

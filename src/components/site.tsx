@@ -1,5 +1,6 @@
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
-import {ArrowUpRight,Check,Copy,Instagram,Linkedin,Mail,Menu,Play,X,Youtube,House,Clapperboard,Users,Ellipsis} from 'lucide-react';
+import {ArrowUp,ArrowUpRight,Check,Copy,Instagram,Linkedin,Menu,Play,Podcast,X,House,Clapperboard,Users,Ellipsis,Youtube} from 'lucide-react';
+import {LearningOutcomes} from './learning-outcomes';
 import {VelocityTabs} from './vendor/velocity-tabs';
 import {Link,routes,usePath} from '../router';
 import {coverSrc,portraitSrc,type Episode} from '../episodes';
@@ -8,6 +9,8 @@ export const youtube='https://www.youtube.com/@ABTalksOnAI';
 export const apple='https://podcasts.apple.com/us/podcast/abtalks/id1846296322';
 export const instagram='https://www.instagram.com/abtalksonai/';
 export const linkedin='https://www.linkedin.com/in/anil-bajpai/';
+/** The show's company page (footer). `linkedin` above is the host's personal profile. */
+const companyLinkedin='https://www.linkedin.com/company/abtalks-on-ai';
 
 type Player={play:(episode:Episode)=>void;suggestGuest:()=>void};
 export const PlayerContext=createContext<Player>({play:()=>{},suggestGuest:()=>{}});
@@ -15,14 +18,35 @@ export const usePlayer=()=>useContext(PlayerContext);
 
 export function Wordmark(){return <span className="wordmark"><img src="/assets/abtalksonai-logo.png" alt="ABTalksOnAI, AI conversations that matter"/></span>}
 
+/** True while the reader is scrolling down. Always false near the top of the page and while the menu is open. */
+function useHideOnScroll(locked:boolean){
+ const[hidden,setHidden]=useState(false);
+ useEffect(()=>{
+  if(locked){setHidden(false);return}
+  const TOP_ZONE=90,THRESHOLD=10;let last=window.scrollY,frame=0;
+  const update=()=>{
+   frame=0;const y=Math.max(0,window.scrollY);
+   if(y<=TOP_ZONE){setHidden(false);last=y;return}
+   // Small movements add up against the last turning point instead of flipping the header.
+   if(Math.abs(y-last)<THRESHOLD)return;
+   setHidden(y>last);last=y;
+  };
+  const onScroll=()=>{if(!frame)frame=requestAnimationFrame(update)};
+  addEventListener('scroll',onScroll,{passive:true});
+  return()=>{removeEventListener('scroll',onScroll);cancelAnimationFrame(frame)};
+ },[locked]);
+ return hidden;
+}
+
 export function SiteHeader(){
  const path=usePath();const[open,setOpen]=useState(false);
  useEffect(()=>setOpen(false),[path]);
  useEffect(()=>{const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')setOpen(false)};addEventListener('keydown',escape);return()=>removeEventListener('keydown',escape)},[]);
- return <header className="site-nav"><div className="nav-inner">
+ const hidden=useHideOnScroll(open);
+ const[focused,setFocused]=useState(false);
+ return <header className={`site-nav${hidden&&!focused?' is-hidden':''}`} onFocus={e=>setFocused(e.target.matches(':focus-visible'))} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}><div className="nav-inner">
   <Link to="/" className="nav-brand" aria-label="ABTalksOnAI home"><Wordmark/></Link>
   <nav className={open?'open':''} aria-label="Main navigation">{routes.map(r=><Link key={r.path} to={r.path} aria-current={path===r.path?'page':undefined}>{r.label}</Link>)}</nav>
-  <a className="nav-youtube" href={youtube} target="_blank" rel="noopener"><Youtube size={15}/> YouTube <ArrowUpRight size={14}/></a>
   <button className="menu-button icon-button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={20}/>:<Menu size={20}/>}</button>
  </div></header>;
 }
@@ -35,7 +59,7 @@ export function MobileNavigation(){
  useEffect(()=>{const media=matchMedia('(max-width:640px)');const close=()=>{if(!media.matches)more.current?.close()};media.addEventListener('change',close);return()=>media.removeEventListener('change',close)},[]);
  return <>
   <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
-   {[{to:'/' as const,label:'Home',Icon:House},{to:'/conversations' as const,label:'Episodes',Icon:Clapperboard},{to:'/guests' as const,label:'Guests',Icon:Users}].map(({to,label,Icon})=><Link key={to} to={to} aria-current={path===to?'page':undefined}><Icon size={19} strokeWidth={1.7} aria-hidden="true"/><span>{label}</span></Link>)}
+   {[{to:'/' as const,label:'Home',Icon:House},{to:'/conversations' as const,label:'Conversations',Icon:Clapperboard},{to:'/guests' as const,label:'Join Us',Icon:Users}].map(({to,label,Icon})=><Link key={to} to={to} aria-current={path===to?'page':undefined}><Icon size={19} strokeWidth={1.7} aria-hidden="true"/><span>{label}</span></Link>)}
    <button type="button" aria-label="More pages" aria-current={extraRoutes.some(r=>r.path===path)?'page':undefined} aria-haspopup="dialog" aria-expanded={open} aria-controls="mobile-more-pages" onClick={()=>{more.current?.showModal();setOpen(true)}}><Ellipsis size={20} aria-hidden="true"/><span>More</span></button>
   </nav>
   <dialog ref={more} id="mobile-more-pages" className="mobile-more-pages" aria-labelledby="mobile-more-title" onClose={()=>setOpen(false)} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)more.current?.close()}}}>
@@ -48,15 +72,26 @@ export function MobileNavigation(){
 export function SiteFooter(){
  const path=usePath();
  return <footer className="site-footer"><div className="page-wrap">
-  <div className="footer-top"><Link to="/" aria-label="Back to ABTalksOnAI home"><Wordmark/></Link>
-   <nav aria-label="Footer navigation">{routes.map(r=><Link key={r.path} to={r.path} aria-current={path===r.path?'page':undefined}>{r.label}</Link>)}</nav>
-   <div className="footer-social"><a href={youtube} target="_blank" rel="noopener" aria-label="YouTube"><Youtube size={17}/></a><a href={linkedin} target="_blank" rel="noopener" aria-label="Anil Bajpai on LinkedIn"><Linkedin size={16}/></a><a href={instagram} target="_blank" rel="noopener" aria-label="Instagram"><Instagram size={16}/></a></div>
+  <div className="footer-grid">
+   <nav className="footer-col" aria-label="Footer navigation"><h3>Explore</h3>{routes.map(r=><Link key={r.path} to={r.path} aria-current={path===r.path?'page':undefined}>{r.label}</Link>)}</nav>
+   <div className="footer-col"><h3>Listen</h3><a href={apple} target="_blank" rel="noopener"><Podcast aria-hidden="true"/>Apple Podcasts <ArrowUpRight size={12} aria-hidden="true"/></a></div>
+   <div className="footer-col"><h3>Follow</h3><a href={youtube} target="_blank" rel="noopener" aria-label="YouTube"><Youtube aria-hidden="true"/>YouTube</a><a href={companyLinkedin} target="_blank" rel="noopener noreferrer" aria-label="ABTalksOnAI on LinkedIn"><Linkedin aria-hidden="true"/>LinkedIn</a><a href={instagram} target="_blank" rel="noopener" aria-label="Instagram"><Instagram aria-hidden="true"/>Instagram</a></div>
+   <div className="footer-col footer-brand"><Link to="/" aria-label="Back to ABTalksOnAI home"><Wordmark/></Link><div className="footer-actions"><button type="button" onClick={()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});document.querySelector<HTMLElement>('main')?.focus({preventScroll:true})}}><ArrowUp size={15} aria-hidden="true"/>Back to top</button></div></div>
   </div>
-  <div className="footer-bottom"><span>© 2026 ABTalksOnAI. All rights reserved.</span><a href={apple} target="_blank" rel="noopener">Apple Podcasts <ArrowUpRight size={12}/></a><a href="mailto:abtalks.podcast@gmail.com">Get in touch <Mail size={12}/></a><span className="footer-credit">A podcast by <strong>ABTalksOnAI</strong></span></div>
+  <div className="footer-bottom"><span>© 2026 ABTalksOnAI. All rights reserved.</span>
+   <div className="footer-help">
+   <details><summary>How to use this site</summary><ul>
+    <li><strong>Watch:</strong> select any video card to play it here. Press Esc or the close button to leave.</li>
+    <li><strong>Find a guest:</strong> search on <Link to="/conversations">Conversations</Link> by name, topic or country.</li>
+    <li><strong>Take part:</strong> fill in the form on <Link to="/guests">Join Us</Link>; it writes an email for you to send.</li>
+    <li><strong>Contact:</strong> <a href="mailto:abtalks.podcast@gmail.com">abtalks.podcast@gmail.com</a></li>
+   </ul></details>
+   </div>
+   <span className="footer-credit">A podcast by <strong>ABTalksOnAI</strong></span></div>
  </div></footer>;
 }
 
-export function Kicker({children,mark='line'}:{children:ReactNode;mark?:'line'|'plus'|'none'}){return <span className={`kicker kicker-${mark}`}>{children}</span>}
+export function Kicker({children,mark='line'}:{children:ReactNode;mark?:'line'|'plus'|'none'|'dot'}){return <span className={`kicker kicker-${mark}`}>{children}</span>}
 
 // Photography bleeds in from the right and fades into black, as on the home hero.
 export function HeroMedia({children,className=''}:{children:ReactNode;className?:string}){return <div className={`page-hero-media ${className}`} aria-hidden="true">{children}</div>}
@@ -84,13 +119,25 @@ export function CtaBand({title,text,action}:{title:ReactNode;text:ReactNode;acti
  return <section className="cta-band"><div className="page-wrap cta-inner"><div className="cta-copy"><Kicker>Join the conversation</Kicker><h2>{title}</h2><p>{text}</p></div>{action}</div></section>;
 }
 
+/** The YouTube player with a visible loading state, and a way forward if it never arrives. */
+function VideoFrame({id,title}:{id:string;title:string}){
+ const[ready,setReady]=useState(false);const[slow,setSlow]=useState(false);const[attempt,setAttempt]=useState(0);
+ useEffect(()=>{setSlow(false);const t=setTimeout(()=>setSlow(true),8000);return()=>clearTimeout(t)},[attempt]);
+ return <div className={`video-frame${ready?'':' is-loading'}`}>
+  {!ready&&<div className="video-loading" role="status"><span className="spinner" aria-hidden="true"/>
+   {slow?<><p>The video is taking a while, possibly because of a slow or blocked connection. Try again, or <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener">watch it on YouTube</a>.</p><button type="button" onClick={()=>setAttempt(a=>a+1)}>Try again</button></>:<p>Loading video…</p>}
+  </div>}
+  <iframe key={attempt} onLoad={()=>setReady(true)} src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>
+ </div>;
+}
+
 export function PlayerDialog({episode,onClose}:{episode:Episode|null;onClose:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null);const[view,setView]=useState('watch');const[copied,setCopied]=useState(false);const[shareFailed,setShareFailed]=useState(false);
  useEffect(()=>{if(episode){setView('watch');setCopied(false);setShareFailed(false);dialog.current?.showModal()}else dialog.current?.close()},[episode]);
  return <dialog ref={dialog} className="player-dialog" onClose={onClose} onClick={e=>{if(e.target!==e.currentTarget)return;const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose()}} aria-labelledby="player-title">
  {episode&&<><div className="dialog-heading"><div><span className="micro-label">{episode.guest?`IN CONVERSATION WITH ${episode.guest.toUpperCase()}`:'ABTalksOnAI / FULL CONVERSATION'}</span><h2 id="player-title">{episode.title}</h2></div><button className="icon-button" onClick={onClose} aria-label="Close episode"><X size={20}/></button></div>
- <VelocityTabs className="episode-view-tabs" aria-label="Episode view" value={view} onValueChange={setView} tabs={[{value:'watch',label:episode.audioUrl?'Listen':'Watch'},{value:'notes',label:'Episode notes'}]}/>
- {view==='watch'?episode.audioUrl?<div className="audio-conversation"><img src={coverSrc(episode)} alt={episode.portrait?episode.guest:'ABTalksOnAI audio archive'}/><div><span className="kicker kicker-none">A conversation with {episode.guest}</span><p>{episode.summary}</p><audio controls preload="none" src={episode.audioUrl}>Your browser does not support audio playback.</audio><small>Full podcast audio{episode.duration&&` · ${episode.duration}`}</small></div></div>:<div className="video-frame"><iframe src={`https://www.youtube-nocookie.com/embed/${episode.id}?autoplay=1&rel=0`} title={episode.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>:<div className="episode-notes"><span className="topic-tag">{episode.topic}{episode.duration&&` · ${episode.duration}`}</span><h3>{episode.guest?`${episode.guest} with Anil Bajpai`:'Hosted by Anil Bajpai'}</h3><p>{episode.summary}</p><p>{episode.audioUrl?'Listen to the full conversation using the audio player, or open the podcast on its original platform.':'For the full conversation and any available chapters, visit the episode on YouTube.'}</p>{episode.publishedAt&&<p className="episode-published">Published {new Date(episode.publishedAt).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</p>}{episode.sourceUrl&&<a className="text-link" href={episode.sourceUrl} target="_blank" rel="noopener">Official episode source <ArrowUpRight size={15}/></a>}</div>}
+ <VelocityTabs className="episode-view-tabs" aria-label="Episode view" value={view} onValueChange={setView} tabs={[{value:'watch',label:episode.audioUrl?'Listen':'Watch'},{value:'notes',label:'Episode notes'},{value:'learn',label:'What you\u2019ll learn'}]}/>
+ {view==='learn'?<LearningOutcomes episode={episode}/>:view==='watch'?episode.audioUrl?<div className="audio-conversation"><img src={coverSrc(episode)} alt={episode.portrait?episode.guest:'ABTalksOnAI audio archive'}/><div><span className="kicker kicker-none">A conversation with {episode.guest}</span><p>{episode.summary}</p><audio controls preload="none" src={episode.audioUrl}>Your browser does not support audio playback.</audio><small>Full podcast audio{episode.duration&&` · ${episode.duration}`}</small></div></div>:<VideoFrame key={episode.id} id={episode.id} title={episode.title}/>:<div className="episode-notes"><span className="topic-tag">{episode.topic}{episode.duration&&` · ${episode.duration}`}</span><h3>{episode.guest?`${episode.guest} with Anil Bajpai`:'Hosted by Anil Bajpai'}</h3><p>{episode.summary}</p><p>{episode.audioUrl?'Listen to the full conversation using the audio player, or open the podcast on its original platform.':'For the full conversation and any available chapters, visit the episode on YouTube.'}</p>{episode.publishedAt&&<p className="episode-published">Published {new Date(episode.publishedAt).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</p>}{episode.sourceUrl&&<a className="text-link" href={episode.sourceUrl} target="_blank" rel="noopener">Official episode source <ArrowUpRight size={15}/></a>}</div>}
  <div className="player-bottom"><span>{episode.duration&&`${episode.duration} · `}Full conversation</span><button type="button" className="text-link episode-share" onClick={async()=>{try{const url=new URL(location.href);url.searchParams.set('episode',episode.id);await navigator.clipboard.writeText(url.href);setCopied(true);setShareFailed(false)}catch{setShareFailed(true)}}}>{copied?<Check size={15}/>:<Copy size={15}/>} {copied?'Link copied':'Copy episode link'}</button><span className="sr-only" role="status">{copied?'Episode link copied':shareFailed?'Copy the episode URL from your address bar':''}</span>{shareFailed&&<small>Copy the link from your address bar.</small>}<a href={episode.episodeUrl||`https://www.youtube.com/watch?v=${episode.id}`} target="_blank" rel="noopener">{episode.audioUrl?'Open podcast':'Open on YouTube'} <ArrowUpRight size={15}/></a></div></>}
  </dialog>;
 }

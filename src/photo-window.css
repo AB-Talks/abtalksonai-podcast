@@ -1,0 +1,38 @@
+/*
+ * Fixed photo reveal. clip-path cuts the screen-fixed photo down to its own section, which also works on
+ * phones where background-attachment:fixed does not. No ancestor may use transform or filter.
+ */
+/* The page-entry animation must let go when it ends: a leftover translate would pin the photo to the page */
+main{animation-fill-mode:backwards}
+.pfx{position:relative;height:clamp(260px,56vh,560px);overflow:hidden;clip-path:inset(0);background:#111111}
+.pfx img,.cine-cta .cine-bg{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh}
+.pfx img{max-width:none;object-fit:cover}
+/* A light shade and gold hairlines tie the window to the page */
+.pfx:after{content:'';position:absolute;inset:0;background:rgba(17,17,17,.18);border-block:2px solid #C18D2D}
+
+/* Homepage closing section: its studio photo uses the same technique under the existing dark overlay */
+.home-page .cine-cta{clip-path:inset(0)}
+.cine-cta .cine-bg{inset:0 auto auto 0;translate:none;animation:none}
+
+@media (max-width:767px){.pfx{height:clamp(220px,42vh,360px)}}
+/* Reduced motion: the photo scrolls normally with its section */
+@media (prefers-reduced-motion:reduce){
+ .pfx img,.cine-cta .cine-bg{position:absolute;height:100%}
+}
+
+/* ---------- Join Us: studio photo with the homepage's slower-than-page scroll ---------- */
+/* The photo is taller than its window by the distance it can travel (--t), so no edge ever shows.
+   Speeds match the homepage hero: .25 wide desktop, .2 laptop, .12 tablet, none on phones. */
+.studio-px{--h:450px;--speed:0;--y:36%;--t:calc((100vh + var(--h)) * var(--speed) / 2);position:relative;height:var(--h);overflow:hidden;background:#2A1A10}
+.studio-px img{position:absolute;left:0;top:calc(-1 * var(--t));width:100%;max-width:none;height:calc(100% + 2 * var(--t));object-fit:cover;object-position:50% var(--y)}
+@media (min-width:1400px){.studio-px{--y:30%}}
+@media (min-width:1500px){.studio-px{--y:28%}}
+@media (min-width:1800px){.studio-px{--y:24%}}
+@media (max-width:1365px){.studio-px{--h:420px}}
+@media (max-width:1023px){.studio-px{--h:360px;--y:42%}}
+@media (max-width:767px){.studio-px{--h:min(72vw,360px);--y:50%}}
+@media (prefers-reduced-motion:no-preference){
+ @media (min-width:768px){.studio-px{--speed:.12}.studio-px img{transform:translate3d(0,calc(var(--hs,0) * var(--speed) * 1px),0)}}
+ @media (min-width:1001px){.studio-px{--speed:.2}}
+ @media (min-width:1440px){.studio-px{--speed:.25}}
+}
