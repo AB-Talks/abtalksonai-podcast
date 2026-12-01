@@ -88,7 +88,6 @@ export function SiteFooter(){
    </ul></details>
    </div>
    <span className="footer-credit">A podcast by <strong>ABTalksOnAI</strong></span></div>
-  <div className="footer-legal"><span>ABTalks is a brand of Creators Enterprises Private Limited.</span><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund-policy">Refunds</a><a href="/contact">Contact</a></div>
  </div></footer>;
 }
 
