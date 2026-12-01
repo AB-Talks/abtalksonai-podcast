@@ -1,7 +1,8 @@
 // POST /api/studio/order: hold the slot for 15 minutes and open a Razorpay order for it.
-import {createRazorpayOrder,customerFrom,db,expireHolds,json,razorpayKeys,slotFor,packages,HOLD_MINUTES} from '../../server/studio.js';
+import {createRazorpayOrder,customerFrom,db,expireHolds,json,razorpayKeys,slotFor,packages,paymentsOn,HOLD_MINUTES} from '../../server/studio.js';
 
 export async function POST(request:Request){
+  if(!paymentsOn())return json({error:'Online payment is paused. Send a booking request and our team will reach out.'},503);
   const keys=razorpayKeys();
   if(!keys)return json({error:'Online booking is not open yet. Write to team@abtalks.in.'},503);
   let body:any;

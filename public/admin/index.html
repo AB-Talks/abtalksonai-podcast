@@ -168,6 +168,7 @@ button.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
       <div class="who"><span id="whoEmail"></span><button class="btn sm" id="logout" type="button">Sign out</button></div></div>
     <nav class="tabs" role="tablist" aria-label="Admin sections">
       <button role="tab" data-tab="o" type="button">Overview</button>
+      <button role="tab" data-tab="r" type="button">Studio requests <b id="cntR">0</b></button>
       <button role="tab" data-tab="b" type="button">Studio bookings <b id="cntB">0</b></button>
       <button role="tab" data-tab="k" type="button">Calendar</button>
       <button role="tab" data-tab="g" type="button">Guest suggestions <b id="cntG">0</b></button>
@@ -180,11 +181,25 @@ button.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
     <!-- Overview -->
     <section data-panel="o">
       <div class="head"><div><h1 id="hello">Overview</h1><p id="today"></p></div><button class="btn sm" id="oRefresh" type="button">Refresh</button></div>
-      <div class="tiles t4" id="oTiles"></div><div class="tiles t3" id="oTiles2"></div>
+      <div class="tiles t4" id="oTiles"></div><div class="tiles t4" id="oTiles2"></div>
       <div class="cols">
         <div class="panel"><h2>Coming up <button class="btn sm" type="button" data-go="k">Open calendar</button></h2><div class="mini" id="oSoon"></div></div>
         <div class="panel"><h2>Latest requests</h2><div class="mini" id="oLatest"></div></div>
       </div>
+    </section>
+
+    <!-- Studio requests (while online payment is off) -->
+    <section data-panel="r" hidden>
+      <div class="head"><div><h1>Studio requests</h1><p>People who asked for a time. Call them to confirm and take payment; the slot is not held on the site.</p></div></div>
+      <div class="tools">
+        <select id="rStatus" aria-label="Status"><option value="">All statuses</option><option>new</option><option>contacted</option><option>confirmed</option><option>declined</option></select>
+        <input id="rSearch" type="search" placeholder="Search name, email, phone" aria-label="Search Studio requests">
+        <span class="spacer"></span>
+        <button class="btn sm" id="rCsv" type="button">Download CSV</button>
+        <button class="btn sm" id="rRefresh" type="button">Refresh</button>
+      </div>
+      <p class="count" id="rCount"></p>
+      <div class="list" id="rList"></div>
     </section>
 
     <!-- Bookings -->
@@ -290,7 +305,7 @@ const ROOM={"set-1":"Set One","set-2":"Set Two","office":"Office"};
 const ROOMC={"set-1":"var(--s1)","set-2":"var(--s2)","office":"var(--of)"};
 const roomTag=r=>`<span class="room"><i style="background:${ROOMC[r]||"var(--dim)"}"></i>${esc(ROOM[r]||r)}</span>`;
 const OPEN=9,CLOSE=22;
-let calRows=[],email="",bookings=[],guests=[],joins=[],campus=[],bStats=null,upcoming=[],calStart="",calSel="";
+let calRows=[],requests=[],email="",bookings=[],guests=[],joins=[],campus=[],bStats=null,upcoming=[],calStart="",calSel="";
 
 /* ---------- helpers ---------- */
 let toastT;
@@ -334,7 +349,7 @@ $("back").onclick=()=>{$("codeForm").hidden=true;$("emailForm").hidden=false;msg
 $("logout").onclick=async()=>{await fetch("/api/admin/session",{method:"DELETE"});showLogin()};
 
 /* ---------- tabs ---------- */
-const TABS=["o","b","k","g","j","c"];
+const TABS=["o","r","b","k","g","j","c"];
 function tab(which){
   if(!TABS.includes(which))which="o";
   document.querySelectorAll(".tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===which));
@@ -351,6 +366,7 @@ function drawOverview(){
   $("today").textContent=new Date().toLocaleDateString("en-IN",{...IST,weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const real=upcoming.filter(b=>!b.is_test&&(b.status==="paid"||b.status==="conflict"));
   const todays=real.filter(b=>istDay(b.starts_at)===today);
+  const newR=requests.filter(r=>r.status==="new").length;
   const newG=guests.filter(g=>g.status==="new").length,newJ=joins.filter(g=>g.status==="new").length,newC=campus.filter(g=>g.status==="new").length;
   const s=bStats||{upcoming:0,month_revenue:0,needs_refund:0};
   const tile=([go,l,v,sub,alert])=>`<button class="tile${alert?" alert":""}" type="button" data-go="${go}"><small>${esc(l)}</small><strong>${esc(v)}</strong><em>${esc(sub)}</em></button>`;
@@ -359,6 +375,7 @@ function drawOverview(){
     ["b","Upcoming paid sessions",s.upcoming,"Real bookings only"],
     ["b","Revenue this month",inr(s.month_revenue),"Paid, excluding tests"],
     ["b","Paid late, needs refund",s.needs_refund,s.needs_refund?"Refund in Razorpay":"All clear",s.needs_refund>0],
+    ["r","New Studio requests",newR,newR?"Call them back":requests.length+" in total",newR>0],
     ["g","New guest suggestions",newG,guests.length+" in total"],
     ["j","New Join Us requests",newJ,joins.length+" in total"],
     ["c","New campus enquiries",newC,campus.length+" in total"],
@@ -372,7 +389,8 @@ function drawOverview(){
     html+=`<div class="it"><span class="t">${esc(time(b.starts_at))}</span><span class="d">${esc(b.name)} · ${esc(PKG[b.package]||b.package)} · ${roomTag(b.resource)}</span>${b.status==="conflict"?pill("conflict","refund"):pill("paid")}</div>`}
   $("oSoon").innerHTML=html||'<p class="empty">No paid sessions in the next 7 days.</p>';
 
-  const latest=[...guests.map(g=>({at:g.created_at,kind:"Guest suggestion",go:"g",title:g.guest,by:g.name,s:g.status})),
+  const latest=[...requests.map(r=>({at:r.created_at,kind:"Studio request",go:"r",title:r.name,by:shortDay(r.starts_at)+" "+time(r.starts_at),s:r.status})),
+    ...guests.map(g=>({at:g.created_at,kind:"Guest suggestion",go:"g",title:g.guest,by:g.name,s:g.status})),
     ...joins.map(r=>({at:r.created_at,kind:"Join Us",go:"j",title:r.name,by:r.location,s:r.status})),
     ...campus.map(r=>({at:r.created_at,kind:"Campus",go:"c",title:r.institute,by:r.name,s:r.status}))]
     .sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,6);
@@ -382,7 +400,7 @@ async function loadOverview(){
   try{const d=await api("/api/admin/bookings?view=upcoming");upcoming=d.bookings;bStats=d.stats}catch{}
   drawOverview();
 }
-$("oRefresh").onclick=()=>{loadOverview();loadGuests();loadJoin();loadCampus()};
+$("oRefresh").onclick=()=>{loadOverview();loadRequests();loadGuests();loadJoin();loadCampus()};
 
 /* ---------- bookings ---------- */
 async function loadBookings(){
@@ -480,6 +498,24 @@ $("kDayNext").onclick=()=>{if(calSel===addDays(calStart,6)){calStart=addDays(cal
 $("kTest").onchange=()=>drawCal(calRows||[]);
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!document.querySelector('[data-panel="k"]').hidden)drawCal(calRows||[])},150)});
 
+/* ---------- Studio requests ---------- */
+async function loadRequests(){
+  $("rList").innerHTML='<p class="empty">Loading…</p>';
+  try{const d=await api("/api/admin/requests");requests=d.requests;setCount("cntR",d.stats.new_count);drawRequests();drawOverview()}
+  catch(err){$("rList").innerHTML='<p class="empty">'+esc(err.message)+"</p>"}
+}
+const visibleRequests=()=>{const q=$("rSearch").value.trim().toLowerCase(),st=$("rStatus").value;return requests.filter(r=>(!st||r.status===st)&&(!q||[r.name,r.email,r.phone].join(" ").toLowerCase().includes(q)))};
+function drawRequests(){
+  const list=visibleRequests();countLine("rCount",list.length,requests.length,"request","requests");
+  if(!list.length){$("rList").innerHTML='<p class="empty">No Studio requests here yet.</p>';return}
+  $("rList").innerHTML=list.map(r=>`<article class="row ${r.status==="confirmed"?"c-good":r.status==="declined"?"c-off":"c-new"}" data-id="${r.id}">
+      <div><span class="k">Requested time</span><span class="main">${esc(day(r.starts_at))}</span><br><span class="sub">${esc(time(r.starts_at))} to ${esc(time(r.ends_at))}</span>${new Date(r.ends_at)<Date.now()?'<br><span class="tag">PAST</span>':""}</div>
+      <div><span class="k">Customer</span><span class="main">${esc(r.name)}</span><br><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a><br><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></div>
+      <div><span class="k">Package</span>${esc(PKG[r.package]||r.package)} · ${roomTag(r.resource)}<br><b>${inr(r.amount_inr)}</b> ${pill(r.status)}<br><span class="sub" style="font-size:12px">Received ${esc(stamp(r.created_at))}${r.thanks_sent_at?" · email sent":""}</span></div>
+      <div class="acts">${statusSelect(["new","contacted","confirmed","declined"],r.status)}${noteBox(r.admin_note)}</div>
+    </article>`).join("");
+}
+
 /* ---------- guest suggestions, Join Us, campus ---------- */
 const statusSelect=(list,cur)=>`<select data-act="status" aria-label="Status">${list.map(s=>`<option${s===cur?" selected":""}>${s}</option>`).join("")}</select>`;
 const noteBox=n=>`<textarea data-act="note" rows="2" placeholder="Team note" aria-label="Team note">${esc(n||"")}</textarea>`;
@@ -550,9 +586,12 @@ function wireList(listId,path,key,rows,redraw,countId){
     }catch(err){toast(err.message,true)}
   });
 }
+wireList("rList","/api/admin/requests","request",()=>requests,drawRequests,"cntR");
 wireList("gList","/api/admin/guests","guest",()=>guests,drawGuests,"cntG");
 wireList("jList","/api/admin/join","request",()=>joins,drawJoin,"cntJ");
 wireList("cList","/api/admin/campus","enquiry",()=>campus,drawCampus,"cntC");
+$("rStatus").onchange=drawRequests;$("rSearch").oninput=drawRequests;$("rRefresh").onclick=loadRequests;
+$("rCsv").onclick=()=>csv("studio-requests",[["Received",r=>stamp(r.created_at)],["Date",r=>istDay(r.starts_at)],["Start",r=>time(r.starts_at)],["End",r=>time(r.ends_at)],["Package",r=>PKG[r.package]||r.package],["Room",r=>ROOM[r.resource]||r.resource],["Price (INR)",r=>r.amount_inr],["Name",r=>r.name],["Phone",r=>r.phone],["Email",r=>r.email],["Status",r=>r.status],["Team note",r=>r.admin_note]],visibleRequests());
 $("gStatus").onchange=drawGuests;$("gSearch").oninput=drawGuests;$("gRefresh").onclick=loadGuests;
 $("jStatus").onchange=drawJoin;$("jSearch").oninput=drawJoin;$("jRefresh").onclick=loadJoin;
 $("cStatus").onchange=drawCampus;$("cSearch").oninput=drawCampus;$("cRefresh").onclick=loadCampus;
@@ -566,7 +605,7 @@ function start(who){
   $("hello").textContent="Good "+(istHour(Date.now())<12?"morning":istHour(Date.now())<17?"afternoon":"evening");
   let t="o";try{t=localStorage.getItem("abtAdminTab")||"o"}catch{}
   if(!TABS.includes(t))t="o";
-  tab(t);loadBookings();loadGuests();loadJoin();loadCampus();
+  tab(t);loadRequests();loadBookings();loadGuests();loadJoin();loadCampus();
 }
 fetch("/api/admin/session",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>d?start(d.email):showLogin()).catch(showLogin);
 }

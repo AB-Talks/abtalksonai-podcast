@@ -96,6 +96,30 @@ export function bookingConfirmedMail(b){
   };
 }
 
+export function studioRequestMail(r){
+  const first=String(r.name).split(' ')[0];
+  const pairs=[['Package',PKG[r.package]??r.package],['Room',ROOM[r.resource]??r.resource],['Requested time',whenText(r)],['Price',inr(r.amount_inr)]];
+  return {
+    kind:'studio.request_received',id:`studio-request-${r.id}`,to:r.email,essential:true,
+    subject:'We got your ABTalks Studio request',
+    html:layout('Request received',p(`Hi ${esc(first)}, thank you for your interest in the ABTalks Studio. We have your request:`)+rows(pairs)+
+      p('<b>Nothing is booked or charged yet.</b> Our team will reach out to you within 24 hours by phone or email to confirm the time and how to pay.')+
+      p(`Questions in the meantime? Reply to this email or write to <a href="mailto:${TEAM_REPLY_TO}">${TEAM_REPLY_TO}</a>.`)),
+    text:`Hi ${first}, thank you for your interest in the ABTalks Studio. We have your request:\n\n${textRows(pairs)}\n\nNothing is booked or charged yet. Our team will reach out to you within 24 hours by phone or email to confirm the time and how to pay.\n\nQuestions: ${TEAM_REPLY_TO}`
+  };
+}
+
+export function teamStudioRequestMail(r,to){
+  const pairs=[['Name',r.name],['Phone',r.phone],['Email',r.email],['Package',PKG[r.package]??r.package],['Room',ROOM[r.resource]??r.resource],['Requested time',whenText(r)],['Price',inr(r.amount_inr)]];
+  return {
+    kind:'studio.team_request',id:`studio-request-team-${r.id}-${to}`,to,
+    subject:`Studio request: ${r.name}, ${whenText(r)}`,
+    html:layout('New Studio booking request',p('Call or email them to confirm the time and payment. The slot is <b>not</b> held on the website.')+rows(pairs)+
+      p('All requests: <a href="https://www.abtalks.in/admin" style="color:#8a6d3b">abtalks.in/admin</a>')),
+    text:`New Studio booking request. The slot is not held on the website.\n\n${textRows(pairs)}\n\nAll requests: https://www.abtalks.in/admin`
+  };
+}
+
 export function bookingReminderMail(b){
   const first=String(b.name).split(' ')[0];
   const pairs=bookingPairs(b).filter(([k])=>k!=='Paid');
