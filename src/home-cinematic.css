@@ -1,0 +1,197 @@
+/* Cinematic homepage and header. Loaded last; colours come from the light theme tokens. */
+
+/* ---------- Header ---------- */
+.site-nav .nav-inner nav a{position:relative;transition:color .25s ease}
+.site-nav .nav-inner nav a[aria-current=page]{color:#8A6212}
+@media (min-width:1001px){
+ .site-nav .nav-inner nav a:after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:2px;border-radius:2px;background:#C18D2D;transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+ .site-nav .nav-inner nav a[aria-current=page]:after,.site-nav .nav-inner nav a:hover:after,.site-nav .nav-inner nav a:focus-visible:after{content:'';transform:scaleX(1)}
+ .site-nav .nav-inner nav a:hover{color:#8A6212}
+}
+
+/* ---------- Hero ---------- */
+.home-page .home-hero{border-bottom:0;background:#0F0B08}
+.home-page .home-hero-inner{padding-bottom:120px}
+.home-page .home-hero h1,.home-page .home-hero h1 *{font-size:clamp(2.35rem,5.2vw,4.75rem);line-height:1.05;letter-spacing:-.035em}
+.hero-scroll{position:absolute;z-index:2;left:50%;bottom:clamp(44px,6vw,84px);transform:translateX(-50%);display:grid;justify-items:center;gap:8px;min-width:44px;padding:4px 10px;border:0;background:none;cursor:pointer;font:600 11px/1.2 var(--font-primary);letter-spacing:.18em;text-transform:uppercase;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.7)}
+.hero-scroll i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#C18D2D;color:#1D1D1F;box-shadow:0 6px 16px rgba(193,141,45,.35);animation:heroBounce 2s ease-in-out infinite;text-shadow:none}
+.hero-scroll:hover i{background:#A87516}
+.hero-scroll:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px;border-radius:8px}
+@keyframes heroBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media (min-width:1001px){.home-page .home-hero-inner{min-height:clamp(560px,calc(100svh - var(--nav-height)),820px)}}
+@media (max-width:1000px){
+ .home-page .home-hero-inner{padding-bottom:12px}
+ .hero-scroll{position:relative;left:auto;bottom:auto;transform:none;margin:0 auto 32px}
+}
+
+/* ---------- Latest episode ---------- */
+.home-page .le{background:#FFFFFF;padding-block:clamp(56px,8vw,112px);scroll-margin-top:12px}
+.le-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center}
+.le-copy{display:grid;justify-items:start;gap:14px;min-width:0}
+.home-page .le h2{margin:0;max-width:none;font-size:clamp(1.9rem,3.4vw,3rem);line-height:1.12;letter-spacing:-.025em;color:#1D1D1F;text-wrap:balance}
+.le-title{margin:0;font-size:clamp(1.05rem,1.4vw,1.25rem);font-weight:600;line-height:1.45;color:#1D1D1F}
+.le-meta{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8A6212}
+.le-summary{margin:0;max-width:52ch;font-size:1rem;line-height:1.7;color:#6E6E73}
+.le-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:8px}
+.le-watch{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 26px;border:0;border-radius:999px;background:#C18D2D;color:#1D1D1F;font:600 15px var(--font-primary);cursor:pointer;box-shadow:0 8px 20px rgba(193,141,45,.3);transition:background .25s,transform .25s}
+.le-watch:hover{background:#A87516;transform:translateY(-2px)}
+.le-watch:focus-visible{outline:2px solid #1D1D1F;outline-offset:3px}
+.le-actions .text-link{min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.le-media{min-width:0}
+.home-page .le-media .featured-cover{display:block;width:100%;border:1px solid #D2D2D7;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -28px rgba(29,29,31,.45)}
+.home-page .le-media .play-disc{transition:transform .25s ease,background .25s ease}
+.home-page .le-media .featured-cover:hover .play-disc{transform:translate(-50%,-50%) scale(1.12);background:#C18D2D;color:#1D1D1F}
+@media (max-width:899px){.le-grid{grid-template-columns:minmax(0,1fr)}.le-media{order:-1}}
+
+/* ---------- Featured conversations ---------- */
+.home-page .latest .section-head{padding-right:108px}
+.fv-wrap{position:relative;min-width:0}
+.fv-nav{position:absolute;right:0;bottom:calc(100% + 18px);display:flex;gap:10px}
+.fv-nav button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #D2D2D7;border-radius:50%;background:#FFFFFF;color:#1D1D1F;cursor:pointer;transition:background .25s,border-color .25s}
+.fv-nav button:hover{background:#F7F0E3;border-color:#C18D2D}
+.fv-nav button:focus-visible{outline:2px solid #C18D2D;outline-offset:3px}
+.home-page .fv-photo img{transition:transform .5s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover){.home-page .fv-card:hover .fv-photo img{transform:scale(1.06)}}
+.home-page .fv-text{border-top:2px solid #C18D2D}
+@media (prefers-reduced-motion:no-preference){
+ .fv:not(.is-seen) .fv-card{opacity:0}
+ .fv.is-seen .fv-card{animation:fvIn .6s cubic-bezier(.23,1,.32,1) backwards}
+ .fv.is-seen .fv-item:nth-child(8n+2) .fv-card{animation-delay:.07s}
+ .fv.is-seen .fv-item:nth-child(8n+3) .fv-card{animation-delay:.14s}
+ .fv.is-seen .fv-item:nth-child(8n+4) .fv-card{animation-delay:.21s}
+ .fv.is-seen .fv-item:nth-child(8n+5) .fv-card{animation-delay:.28s}
+ .fv.is-seen .fv-item:nth-child(8n+6) .fv-card{animation-delay:.35s}
+}
+@keyframes fvIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* ---------- Closing call to action ---------- */
+.cine-cta{position:relative;isolation:isolate;overflow:hidden;margin-top:clamp(40px,6vw,80px);background:#111111;text-align:center}
+.cine-bg{position:absolute;inset:-48px 0;z-index:-1}
+.cine-bg img{width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.cine-bg:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,17,17,.72),rgba(17,17,17,.84))}
+.cine-copy{display:grid;justify-items:center;gap:28px;padding-block:clamp(80px,12vw,170px)}
+.home-page .cine-copy h2{margin:0;font-size:clamp(2rem,4.6vw,3.9rem);line-height:1.12;letter-spacing:-.03em;color:#FFFFFF;text-wrap:balance}
+.cine-copy h2 em{font-style:normal;color:#D8B46A}
+.cine-btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 28px;border-radius:999px;background:#C18D2D;color:#1D1D1F;font-weight:600;text-decoration:none;transition:background .25s,transform .25s}
+.cine-btn:hover{background:#D8B46A;transform:translateY(-2px)}
+.cine-btn:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+@media (max-width:640px){.home-page .latest .section-head{padding-right:0}.fv-nav{position:static;justify-content:flex-end;margin-bottom:12px}}
+
+/* ---------- Reveals, hero entrance and parallax ---------- */
+.reveal-ready [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.23,1,.32,1)}
+.reveal-ready [data-reveal].is-in{opacity:1;transform:none}
+.reveal-ready .le-media[data-reveal]{transition-delay:.12s}
+@keyframes riseIn{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes goldReveal{0%{text-shadow:0 0 0 rgba(193,141,45,0)}45%{text-shadow:0 0 26px rgba(193,141,45,.55)}100%{text-shadow:0 0 0 rgba(193,141,45,0)}}
+@keyframes floatDrift{from{translate:0 22px}to{translate:0 -22px}}
+@keyframes cardImageDrift{from{translate:0 -1.4%}to{translate:0 1.4%}}
+@media (prefers-reduced-motion:no-preference){
+ /* Page-load sequence. It uses opacity and `translate`, leaving `transform` free for scroll and hover. */
+ .home-page .home-hero-media{animation:fadeIn .9s ease backwards}
+ .home-page .home-hero .kicker{animation:fadeIn .6s ease .05s backwards}
+ .home-page .home-hero h1{animation:riseIn .7s cubic-bezier(.23,1,.32,1) .15s backwards}
+ .home-page .hero-rotator{animation:fadeIn .8s ease .32s backwards,goldReveal 1.5s ease .5s}
+ .home-page .home-hero-lede{animation:riseIn .7s cubic-bezier(.23,1,.32,1) .46s backwards}
+ .home-page .hero-actions .latest-pill{animation:riseIn .7s cubic-bezier(.23,1,.32,1) .6s backwards}
+ .home-page .hero-actions>a{animation:fadeIn .7s ease .74s backwards}
+ .home-page .hero-scroll{animation:fadeIn .6s ease .9s backwards}
+ /* hold the entrance until the intro logo has gone */
+ body:has(.intro-splash) .home-page .home-hero *{animation-play-state:paused}
+
+ /* Scroll cue */
+ .hero-scroll{transition:opacity .35s ease,visibility 0s linear 0s}
+ .home-hero.is-scrolled .hero-scroll:not(:focus-visible){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s}
+ .home-hero.is-scrolled .hero-scroll i{animation-play-state:paused}
+
+ @supports (animation-timeline:view()){
+  .le-float{animation:floatDrift linear both;animation-timeline:view()}
+  .home-page .le-media .featured-cover img{scale:1.035;animation:cardImageDrift linear both;animation-timeline:view()}
+ }
+ @media (max-width:1023px){
+  .le-float,.home-page .le-media .featured-cover img{animation:none;scale:none}
+ }
+
+ /* Latest episode arrives in order: heading, thumbnail, then the details */
+ .reveal-ready .le-copy[data-reveal]{opacity:1;transform:none}
+ .reveal-ready .le-copy[data-reveal]>*{opacity:0;translate:0 22px;transition:opacity .7s ease,translate .7s cubic-bezier(.23,1,.32,1)}
+ .reveal-ready .le-copy[data-reveal]>:nth-child(n+3){transition-delay:.26s}
+ .reveal-ready .le-copy[data-reveal].is-in>*{opacity:1;translate:0 0}
+}
+
+/* ---------- Layered hero parallax (--hs and --hp come from use-hero-motion) ---------- */
+/* Dark backing so a moving photo can never show a light seam */
+.home-page .home-hero-media{overflow:hidden;background:#15100D}
+.hero-stage{position:absolute;inset:0;container-type:size;transform-origin:100% 50%}
+.home-page .home-hero-media img{animation:none;transform:none;will-change:auto}
+.hero-mic{display:none}
+.home-page .home-hero .latest-pill{transition:transform .25s ease,box-shadow .25s ease,border-color .2s}
+.home-page .home-hero .latest-pill:hover{transform:translateY(-3px);box-shadow:0 14px 28px -12px rgba(29,29,31,.35)}
+.home-page .home-hero .hero-actions>a,.home-page .home-hero .hero-actions>a svg{transition:color .25s ease}
+.home-page .home-hero .hero-actions>a:hover,.home-page .home-hero .hero-actions>a:hover svg{color:#D8B46A}
+.hero-scroll:hover i{box-shadow:0 8px 24px rgba(193,141,45,.55)}
+body:has(.home-page) .pc-fab:not(.is-hidden):hover{transform:scale(1.08)}
+
+@media (prefers-reduced-motion:no-preference){
+ /* The photo starts exactly where it was (1.12 zoom, nudged up) in every browser */
+ .hero-stage{transform:translate3d(0,calc(var(--hs,0) * var(--bg-speed,.25) * 1px),0) scale(calc(1.12 + var(--hp,0) * .045)) translateY(-5%)}
+ /* The page already moves at full speed, so the foreground only needs a small extra push */
+ .home-page .home-hero .hero-copy{transform:translate3d(0,calc(var(--hs,0) * -.08px),0)}
+ .home-page .home-hero h1{transform:translate3d(0,calc(var(--hs,0) * -.025px),0)}
+ .home-page .home-hero-lede{transform:translate3d(0,calc(var(--hs,0) * -.012px),0);opacity:calc(1 - var(--hp,0) * .65)}
+
+ /* Phones: photo drift only, run by CSS with no scroll script */
+ @media (max-width:767px){
+  .hero-stage{transform:scale(1.05) translateY(-2%)}
+  @supports (animation-timeline:scroll()){.hero-stage{animation:heroDriftSmall linear both;animation-timeline:scroll(root);animation-range:0 420px}}
+  .home-page .home-hero .hero-copy,.home-page .home-hero h1,.home-page .home-hero-lede{transform:none}
+  .home-page .home-hero-lede{opacity:1}
+ }
+ /* Tablet and laptop: gentler */
+ @media (min-width:768px) and (max-width:1000px){.hero-stage{--bg-speed:.12}.home-page .home-hero .hero-copy{transform:translate3d(0,calc(var(--hs,0) * -.04px),0)}}
+ @media (min-width:1001px) and (max-width:1439px){.hero-stage{--bg-speed:.2}}
+
+ /* Microphone depth: a feathered copy of the same photo, sized exactly like the cover-fitted original,
+    growing very slightly from the arm joint so the head lifts while the arm stays attached. */
+ @media (min-width:1001px){
+  .hero-mic{--w:max(100cqw,100cqh * 740 / 522);display:block;position:absolute;width:var(--w);height:calc(var(--w) * 522 / 740);left:calc((100cqw - var(--w)) * var(--px));top:calc((100cqh - var(--w) * 522 / 740) * var(--py));
+   -webkit-mask-image:radial-gradient(ellipse 13% 23% at 42% 52.5%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 13% 23% at 42% 52.5%,#000 58%,transparent 100%);
+   transform-origin:34.5% 61%;transform:translate3d(0,calc(var(--hp,0) * -3px),0) scale(calc(1 + var(--hp,0) * .026))}
+  .home-page .hero-mic img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+ }
+}
+
+/* The header slides away on scroll, so the episode section can start at the top of the screen */
+.home-page .le{scroll-margin-top:calc(-1 * var(--nav-height) - 20px)}
+
+/* ---------- Hero: dark overlay, white type, straight bottom edge ---------- */
+/* --px/--py frame the photo; the microphone depth layer reads the same values so the two stay aligned.
+   The photo is never stretched: object-fit:cover only crops it. */
+.home-page .home-hero-media{opacity:1;--px:1;--py:.5}
+.home-page .home-hero-media img{width:100%;height:100%;object-fit:cover;object-position:calc(var(--px) * 100%) calc(var(--py) * 100%)}
+@media (max-width:1000px){
+ .home-page .home-hero-media{--px:.82}
+ .home-page .home-hero-media:after{background:linear-gradient(0deg,#0F0B08 0%,rgba(15,11,8,.6) 16%,rgba(15,11,8,.18) 45%,rgba(15,11,8,.12) 100%)}
+}
+/* The overlay is darkest behind the text and light over the microphone and sign. Its left edge is solid,
+   matching the hero background, so the photo has no visible border. */
+@media (min-width:1001px){
+ .home-page .home-hero-media{width:72%;--px:.75}
+ .home-page .home-hero-media:after{background:linear-gradient(90deg,#0F0B08 0%,rgba(15,11,8,.72) 14%,rgba(15,11,8,.34) 34%,rgba(15,11,8,.1) 58%,rgba(15,11,8,.06) 100%)}
+}
+/* Narrow desktops: the microphone sits behind the text, so the fade is shorter to keep it visible */
+@media (min-width:1001px) and (max-width:1279px){
+ .home-page .home-hero .hero-copy{max-width:min(50%,520px)}
+ .home-page .home-hero-media:after{background:linear-gradient(90deg,#0F0B08 0%,rgba(15,11,8,.55) 10%,rgba(15,11,8,.28) 34%,rgba(15,11,8,.1) 62%,rgba(15,11,8,.06) 100%)}
+}
+@media (min-width:1280px){
+ .home-page .home-hero-media{width:85%;--px:1;--py:.22}
+ .hero-stage{transform-origin:100% 50%}
+ .home-page .home-hero-inner{min-height:clamp(560px,calc(100svh - var(--nav-height)),760px)}
+}
+.home-page .home-hero h1,.home-page .home-hero h1 .hero-line,.home-page .home-hero .kicker,.home-page .home-hero .home-hero-lede{color:#FFFFFF;text-shadow:0 1px 14px rgba(0,0,0,.45)}
+.home-page .home-hero .hero-rotator{color:#C18D2D}
+.home-page .home-hero .hero-actions>a{color:#FFFFFF}
+.home-page .home-hero .hero-actions>a svg{color:#C18D2D}
+/* Scroll cue sits in the middle of the hero; the padding balances the label's trailing letter-spacing */
+.hero-scroll>span{padding-left:.18em}

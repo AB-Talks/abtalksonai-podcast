@@ -1,0 +1,42 @@
+/* Conversations video gallery: thumbnail and play button; below them the guest name, country flag
+   and (when known) a LinkedIn link. */
+.vg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.vg-card{position:relative;isolation:isolate;display:flex;flex-direction:column;min-width:0;padding:14px;background:#FFFFFF;border:1px solid #E5E5E7;border-radius:16px;box-shadow:0 1px 2px rgba(29,29,31,.04),0 6px 18px -10px rgba(29,29,31,.14);transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.vg-thumb{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
+/* The button stretches over the whole card, so a click anywhere on it plays the episode */
+.vg-thumb:after{content:'';position:absolute;inset:0;z-index:1;border-radius:16px}
+.vg-thumb:focus-visible{outline:0}
+.vg-card:has(.vg-thumb:focus-visible){outline:2px solid #C18D2D;outline-offset:3px}
+.vg-media{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#111111}
+/* 16:9 artwork fills the frame exactly; the few 4:3 files only lose their black bars */
+.vg-media img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .28s ease}
+.vg-play{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:rgba(17,17,17,.66);border:1.5px solid rgba(255,255,255,.85);color:#FFFFFF;transform:translate(-50%,-50%);transition:transform .28s ease,background-color .28s ease,color .28s ease,border-color .28s ease}
+.vg-play svg{margin-left:3px}
+/* Name on the left, flag in the true centre, LinkedIn on the right: the two side columns are equal */
+.vg-info{--vg-icon:32px;display:grid;grid-template-columns:minmax(0,1fr) var(--vg-icon) minmax(0,1fr);align-items:center;column-gap:10px;min-height:60px;margin-top:auto;padding:8px 2px 0}
+.vg-card h3.vg-name{grid-column:1;grid-row:1;margin:0;min-width:0;font-family:var(--font-primary);font-size:16px;font-weight:700;line-height:1.3;letter-spacing:-.01em;color:#1D1D1F;overflow-wrap:break-word}
+/* Without a flag the name may use the middle column too; a very long single word is set smaller */
+.vg-info:not(:has(.vg-flag)) .vg-name{grid-column:1/3}
+.vg-card .vg-info h3.vg-name.is-long{font-size:13px;letter-spacing:-.02em}
+/* Both icons share one size. They sit above the card-wide play area, so clicking them does not play. */
+.vg-flag,.vg-card .li-badge{position:relative;z-index:2;box-sizing:border-box;width:var(--vg-icon);height:var(--vg-icon);border-radius:6px;box-shadow:0 1px 3px rgba(29,29,31,.22),0 3px 8px rgba(29,29,31,.12)}
+.vg-flag{grid-column:2;grid-row:1;display:block;padding:3px;background:#FFFFFF;border:1px solid #E5E5E7}
+.vg-flag img{display:block;width:100%;height:100%;object-fit:contain}
+.vg-card .li-badge{grid-column:3;grid-row:1;justify-self:end;display:grid;place-items:center;background:#C37D16;color:#FFFFFF;transition:transform .28s ease,background-color .28s ease,box-shadow .28s ease}
+.vg-card .li-badge svg{width:18px;height:18px}
+.vg-card .li-badge:hover,.vg-card .li-badge:focus-visible{background:#A96A0E;box-shadow:0 4px 12px rgba(195,125,22,.45)}
+.vg-card .li-badge:focus-visible{outline-color:#A96A0E}
+@media (hover:hover){
+ .vg-card:hover{transform:translateY(-3px);border-color:#D8B46A;box-shadow:0 18px 34px -16px rgba(29,29,31,.26)}
+ .vg-card:hover .vg-media img{transform:scale(1.02)}
+ .vg-card:hover .vg-play{transform:translate(-50%,-50%) scale(1.1);background:#C18D2D;border-color:#C18D2D;color:#1D1D1F}
+}
+@media (min-width:1024px) and (max-width:1279px){.vg-grid{gap:18px}.vg-card{padding:12px}.vg-card h3.vg-name{font-size:14px}}
+@media (min-width:1366px){.vg-card{padding:16px}.vg-card h3.vg-name{font-size:17px}}
+@media (max-width:1023px){.vg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.vg-info{--vg-icon:28px;column-gap:8px}.vg-card h3.vg-name{font-size:15px}.vg-card .li-badge svg{width:16px;height:16px}}
+@media (max-width:640px){.vg-grid{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media (prefers-reduced-motion:reduce){
+ .vg-card,.vg-media img,.vg-play{transition:none}
+ .vg-card:hover,.vg-card:hover .vg-media img{transform:none}
+ .vg-card:hover .vg-play{transform:translate(-50%,-50%)}
+}

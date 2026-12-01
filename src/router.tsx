@@ -4,7 +4,7 @@ export const routes=[
  {path:'/',label:'Home'},
  {path:'/the-show',label:'The Show'},
  {path:'/conversations',label:'Conversations'},
- {path:'/guests',label:'Our Guests'},
+ {path:'/guests',label:'Join Us'},
  {path:'/meet-anil',label:'Meet Anil'},
  {path:'/campus',label:'Campus'},
 ] as const;

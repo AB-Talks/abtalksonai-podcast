@@ -1,0 +1,47 @@
+/* Campus workshop enquiry: centred dialog, white form on the site's off-white, gold #C18D2D accent. */
+.ce-dialog{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0;border:0;border-radius:22px;background:#F5F5F7;color:#1D1D1F;box-shadow:0 30px 80px -20px rgba(17,17,17,.5);overflow:auto;overscroll-behavior:contain}
+.ce-dialog::backdrop{background:rgba(17,17,17,.6)}
+body:has(.ce-dialog[open]){overflow:hidden}
+.ce-sheet{padding:24px}
+.ce-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+.ce-head>div{flex:1;min-width:0}
+.ce-dialog .ce-head h2{margin:0;font-family:var(--font-primary);font-size:clamp(1.35rem,3vw,1.65rem);font-weight:800;line-height:1.2;letter-spacing:-.02em;color:#1D1D1F}
+.ce-dialog .ce-head p{margin:8px 0 0;font-size:.95rem;line-height:1.55;color:#555555}
+.ce-close{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #D6D6D6;border-radius:50%;background:#FFFFFF;color:#1D1D1F;cursor:pointer}
+.ce-close:hover{border-color:#C18D2D}
+.ce-close:disabled{opacity:.4;cursor:default}
+.ce-form{display:grid;gap:16px;padding:22px;background:#FFFFFF;border:1px solid #E5E5E7;border-radius:18px;box-shadow:0 14px 34px -20px rgba(29,29,31,.28)}
+.ce-field{display:grid;gap:6px;min-width:0;margin:0;padding:0;border:0}
+.ce-field>label,.ce-modes legend{padding:0;font-size:.9rem;font-weight:600;color:#1D1D1F}
+.ce-modes legend{margin-bottom:6px}
+.ce-form input[type=text],.ce-form input[type=tel],.ce-form input[type=date],.ce-form select{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:0 14px;border:1px solid #D6D6D6;border-radius:12px;background:#FFFFFF;color:#1D1D1F;font:400 16px var(--font-primary)}
+.ce-form input:focus-visible,.ce-form select:focus-visible,.ce-close:focus-visible,.ce-submit:focus-visible{outline:2px solid #C18D2D;outline-offset:2px}
+.ce-form input[aria-invalid=true]{border-color:#B3261E}
+.ce-phone{display:flex;gap:8px;min-width:0}
+.ce-form .ce-phone select{flex:0 0 130px;width:130px;padding-inline:10px}
+.ce-form .ce-phone .ce-dial{flex:0 0 78px;width:78px;padding-inline:10px}
+.ce-modes>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ce-modes label{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:1px solid #D6D6D6;border-radius:12px;font-weight:600;cursor:pointer;transition:border-color .2s,background-color .2s}
+.ce-modes label.is-selected{border-color:#C18D2D;background:rgba(193,141,45,.14);box-shadow:0 0 0 1px #C18D2D}
+.ce-modes label:has(input:focus-visible){outline:2px solid #C18D2D;outline-offset:2px}
+.ce-modes input{accent-color:#C18D2D;width:18px;height:18px;margin:0}
+.ce-dialog .ce-error{margin:0;font-size:.82rem;line-height:1.4;color:#B3261E}
+.ce-dialog .ce-failure{margin:0;padding:12px 14px;border:1px solid #E7B4B0;border-radius:12px;background:#FDF1F0;font-size:.9rem;line-height:1.5;color:#8C1D18;overflow-wrap:anywhere}
+.ce-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ce-submit{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border:1px solid #C18D2D;border-radius:999px;background:#C18D2D;color:#1D1D1F;font:700 1rem var(--font-primary);cursor:pointer;transition:background-color .2s}
+.ce-submit:hover:not(:disabled){background:#D8B46A}
+.ce-submit:disabled{opacity:.75;cursor:progress}
+.ce-spinner{width:16px;height:16px;border:2px solid rgba(29,29,31,.3);border-top-color:#1D1D1F;border-radius:50%;animation:ceSpin .8s linear infinite}
+@keyframes ceSpin{to{transform:rotate(360deg)}}
+.ce-thanks{width:min(440px,calc(100vw - 24px));background:#FFFFFF}
+.ce-thanks .ce-sheet{display:grid;justify-items:center;gap:18px;padding:32px 26px;text-align:center}
+.ce-tick{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:rgba(193,141,45,.16);color:#8A6212}
+.ce-dialog.ce-thanks p{margin:0;font-size:1.05rem;font-weight:600;line-height:1.55;color:#1D1D1F}
+@media (max-width:640px){
+ .ce-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:18px}
+ .ce-sheet{padding:16px}
+ .ce-form{padding:16px}
+ .ce-form .ce-phone select{flex-basis:120px;width:120px;padding-inline:8px}
+ .ce-submit{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.ce-spinner{animation:none}}

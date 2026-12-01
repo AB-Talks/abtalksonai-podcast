@@ -1,0 +1,165 @@
+/* Meet Anil: career journey. Company on the left, line in the centre, role and work area on the right.
+   Mountain sunset background; gold #C18D2D, supporting gold #D8B46A, ivory glass cards, charcoal #242321, secondary #555555. */
+.jt{--jt-gold:#C18D2D;--jt-gold-soft:#D8B46A;--jt-ink:#242321;--jt-sub:#555555;--jt-col:112px;--jt-marker:20px;--jt-gap:26px;--jt-radius:20px;--speed:0;
+ position:relative;isolation:isolate;overflow:clip;background:#242321;padding-block:clamp(64px,8vw,120px)}
+
+/* ---------- Background photo ----------
+   The photo is fixed to the screen and cut to this section by clip-path (the site's .pfx technique, which
+   also works on phones). It is only as tall as the screen plus the distance it travels (--t). */
+.jt-bg{position:absolute;inset:0;clip-path:inset(0);z-index:-1;pointer-events:none}
+.jt-photo{--t:calc(var(--reach,0px) * var(--speed));position:fixed;left:0;width:100%;top:calc(-1 * var(--t));height:calc(100vh + 2 * var(--t));height:calc(100lvh + 2 * var(--t));background:url('/assets/career-mountains.jpg') center center/cover no-repeat;filter:saturate(.68)}
+/* Charcoal shade with a restrained amber glow; darkest behind the white heading */
+.jt-bg:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 34% at 50% 62%,rgba(193,141,45,.14),rgba(193,141,45,0)),linear-gradient(180deg,rgba(36,35,33,.72) 0%,rgba(36,35,33,.62) 24%,rgba(36,35,33,.38) 46%,rgba(36,35,33,.32) 72%,rgba(36,35,33,.5) 100%)}
+
+/* ---------- Heading ---------- */
+.jt-head{max-width:820px;margin:0 auto clamp(40px,5vw,68px);text-align:center}
+body main .jt .jt-head h2{margin:0;font-family:var(--font-primary);font-size:clamp(1.75rem,3.6vw,2.9rem);font-weight:800;line-height:1.15;letter-spacing:-.03em;color:#FFFFFF;text-wrap:balance;text-shadow:0 2px 18px rgba(36,35,33,.65)}
+.jt-head h2:after{content:'';display:block;width:64px;height:3px;margin:20px auto 0;border-radius:3px;background:var(--jt-gold)}
+body main .jt .jt-head h2 em{font-style:normal;color:#FFFFFF}
+body main .jt .jt-head p{margin:18px auto 0;max-width:58ch;font-size:clamp(1rem,1.4vw,1.15rem);font-weight:500;line-height:1.65;color:#FFFFFF;text-wrap:pretty;text-shadow:0 1px 3px rgba(36,35,33,.8),0 0 16px rgba(36,35,33,.7)}
+
+/* ---------- Timeline (equal rows, so every marker is the same distance apart) ---------- */
+.jt ol.jt-list{list-style:none;max-width:1040px;margin:0 auto;padding:0;display:grid;grid-auto-rows:1fr;gap:var(--jt-gap)}
+.jt-item{position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--jt-col) minmax(0,1fr)}
+.jt-seg{position:absolute;left:calc(50% - 1.5px);top:50%;width:3px;height:calc(100% + var(--jt-gap));background:rgba(255,255,255,.75);border-radius:3px;box-shadow:0 0 0 1px rgba(36,35,33,.2)}
+.jt-seg:after{content:'';position:absolute;inset:0;border-radius:3px;background:var(--jt-gold);box-shadow:0 0 12px 3px rgba(193,141,45,.8);transform-origin:top;transform:scaleY(var(--fill,0))}
+.jt:not(.is-animated) .jt-seg:after{transform:none}
+.jt-marker{grid-column:2;grid-row:1;place-self:center;position:relative;z-index:1;width:var(--jt-marker);height:var(--jt-marker);border-radius:50%;border:4px solid #FFFFFF;background:var(--jt-gold);box-shadow:0 0 0 2px var(--jt-gold),0 0 16px 3px rgba(193,141,45,.4)}
+
+/* ---------- Cards ---------- */
+.jt-card{position:relative;grid-row:1;min-width:0;display:flex;padding:24px 30px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--jt-gold);border-radius:var(--jt-radius);box-shadow:0 2px 6px rgba(36,35,33,.14),0 22px 44px -22px rgba(36,35,33,.7)}
+/* Short connector from each card to its marker */
+.jt-card:after{content:'';position:absolute;top:50%;width:calc((var(--jt-col) - var(--jt-marker)) / 2 - 8px);height:2px;margin-top:-1px;background:rgba(255,255,255,.85)}
+.jt-org{grid-column:1;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right}
+.jt-org:after{left:calc(100% + 1px)}
+.jt-detail{grid-column:3;flex-direction:column;align-items:flex-start;justify-content:center}
+.jt-detail:after{right:calc(100% + 1px)}
+/* Small gold accent under the company name and above the work area */
+.jt-org h3:after{content:'';display:block;width:34px;height:3px;margin:12px 0 0 auto;border-radius:3px;background:var(--jt-gold);transition:width .3s ease}
+.jt .jt-area:before{content:'';width:34px;height:2px;margin-bottom:7px;background:var(--jt-gold);transition:width .3s ease}
+.jt .jt-org h3{margin:0;min-width:0;font-family:var(--font-primary);font-size:clamp(1.15rem,2vw,1.55rem);font-weight:700;line-height:1.3;letter-spacing:-.015em;color:var(--jt-ink);text-wrap:balance}
+.jt .jt-role{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;font-size:clamp(1.05rem,1.7vw,1.3rem);font-weight:700;line-height:1.35;letter-spacing:-.01em;color:var(--jt-ink)}
+.jt .jt-badge{padding:3px 10px;border-radius:999px;background:var(--jt-gold);color:var(--jt-ink);font-style:normal;font-size:11px;font-weight:700;line-height:1.6;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.jt .jt-area{display:grid;gap:3px;margin:12px 0 0;line-height:1.5}
+.jt .jt-area span{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--jt-sub)}
+.jt .jt-area strong{font-size:.95rem;font-weight:500;color:var(--jt-sub)}
+
+/* Current position: golden border, glow on cards and marker */
+.jt-item.is-current .jt-card{border:2px solid var(--jt-gold);box-shadow:0 0 0 4px rgba(193,141,45,.18),0 18px 44px -18px rgba(193,141,45,.75)}
+.jt-item.is-current .jt-card:after{background:var(--jt-gold)}
+.jt-item.is-current .jt-marker{width:calc(var(--jt-marker) + 10px);height:calc(var(--jt-marker) + 10px);box-shadow:0 0 0 2px var(--jt-gold),0 0 0 8px rgba(193,141,45,.22),0 0 28px 8px rgba(193,141,45,.6)}
+/* Pulse ring for the current position */
+.jt-item.is-current .jt-marker:after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--jt-gold);opacity:0}
+
+/* Hover lift, only where there is a real pointer */
+@media (hover:hover){
+ .jt .jt-item .jt-card:hover{transform:translateY(-6px);border-color:var(--jt-gold-soft);box-shadow:0 0 0 2px var(--jt-gold),0 28px 46px -22px rgba(36,35,33,.8)}
+ .jt .jt-item.is-current .jt-card:hover{box-shadow:0 0 0 4px rgba(216,180,106,.5),0 30px 52px -20px rgba(193,141,45,.9)}
+ .jt-org:hover h3:after,.jt .jt-detail:hover .jt-area:before{width:68px}
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion:no-preference){
+ /* The photo travels at a quarter of the scroll speed on desktop, less on smaller screens */
+ .jt{--speed:.1}
+ .jt-photo{transform:translate3d(0,calc(var(--y,0) * var(--speed) * -1px),0);will-change:transform}
+ @media (min-width:768px){.jt{--speed:.18}}
+ @media (min-width:1024px){.jt{--speed:.25}}
+
+ .jt-card{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+ /* `translate` and `scale` handle the entrance, leaving `transform` free for hover */
+ .jt.is-animated .jt-card{opacity:0;transition:opacity .35s ease var(--d,0ms),translate .35s cubic-bezier(.23,1,.32,1) var(--d,0ms),transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+ /* Company cards arrive from the left, role cards from the right */
+ .jt.is-animated .jt-org{translate:-30px 18px}
+ .jt.is-animated .jt-detail{translate:30px 18px}
+ /* The role card follows its company card */
+ .jt.is-animated .jt-detail{transition-delay:calc(var(--d,0ms) + 90ms),calc(var(--d,0ms) + 90ms),0s,0s,0s}
+ .jt.is-animated .jt-marker{scale:.6;background:#555555;box-shadow:0 0 0 1px rgba(255,255,255,.6),0 0 0 0 rgba(193,141,45,0);transition:scale .35s cubic-bezier(.23,1,.32,1) var(--d,0ms),background-color .35s ease var(--d,0ms),box-shadow .35s ease var(--d,0ms)}
+ .jt.is-animated .is-in .jt-marker{scale:1;background:var(--jt-gold);box-shadow:0 0 0 2px var(--jt-gold),0 0 16px 3px rgba(193,141,45,.4)}
+ .jt.is-animated .is-current.is-in .jt-marker{box-shadow:0 0 0 2px var(--jt-gold),0 0 0 8px rgba(193,141,45,.22),0 0 28px 8px rgba(193,141,45,.6)}
+ .jt-item.is-current .jt-marker:after{animation:jtPulse 2.6s ease-out infinite}
+ .jt.is-animated .is-in .jt-card{opacity:1;translate:0 0}
+}
+
+@keyframes jtPulse{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(2);opacity:0}}
+
+/* ---------- Laptop ---------- */
+@media (max-width:1439px){
+ .jt{--jt-col:92px;--jt-gap:22px}
+ .jt ol.jt-list{max-width:940px}
+ .jt-card{padding:20px 22px}
+}
+/* ---------- Tablet ---------- */
+@media (max-width:1023px){
+ .jt{--jt-col:60px;--jt-marker:18px;--jt-gap:18px;--jt-radius:18px}
+ .jt-card{padding:16px}
+}
+/* ---------- Phone: one column, line on the left, company and role joined into one card; gentle parallax ---------- */
+@media (max-width:767px){
+ .jt{--jt-col:36px;--jt-marker:16px;--jt-gap:16px;--jt-radius:16px}
+ .jt ol.jt-list{grid-auto-rows:auto}
+ .jt-item{grid-template-columns:var(--jt-col) minmax(0,1fr);grid-template-rows:auto 1fr}
+ .jt-seg{left:calc(var(--jt-marker)/2 + .5px);top:35px}
+ .jt-marker{grid-column:1;grid-row:1 / span 2;place-self:start;margin:27px 0 0 2px;border-width:3px}
+ .jt-item.is-current .jt-marker{margin:23px 0 0 -2px;box-shadow:0 0 0 2px var(--jt-gold),0 0 0 5px rgba(193,141,45,.22),0 0 18px 3px rgba(193,141,45,.5)}
+ .jt-card:after{display:none}
+ .jt-org,.jt-detail{grid-column:2}
+ .jt-org{grid-row:1;align-items:flex-start;text-align:left;padding:16px 16px 6px;border-bottom:0;border-radius:var(--jt-radius) var(--jt-radius) 0 0}
+ .jt-detail{grid-row:2;justify-content:flex-start;padding:6px 16px 16px;border-top:0;border-radius:0 0 var(--jt-radius) var(--jt-radius)}
+ .jt-item.is-current .jt-org{border-bottom:0}
+ .jt-item.is-current .jt-detail{border-top:0}
+ .jt-item.is-current .jt-card{box-shadow:0 14px 30px -20px rgba(193,141,45,.8)}
+ /* The two halves move as one card */
+ .jt .jt-item .jt-org{box-shadow:none}
+ .jt .jt-item:not(.is-current) .jt-detail{box-shadow:0 22px 40px -24px rgba(36,35,33,.7)}
+ .jt.is-animated .jt-detail{transition-delay:var(--d,0ms),var(--d,0ms),0s,0s,0s}
+ .jt.is-animated .jt-org,.jt.is-animated .jt-detail{translate:0 18px}
+ .jt.is-animated .is-in .jt-card{translate:0 0}
+ .jt-org h3:after,.jt .jt-area:before{display:none}
+ .jt .jt-org h3{padding-bottom:10px;border-bottom:2px solid rgba(193,141,45,.45)}
+ .jt .jt-item .jt-card:hover{transform:none}
+ .jt .jt-area{margin-top:8px}
+ /* Keep the sun-side sky, ridges and hiker in the narrow crop; blur is skipped to keep scrolling smooth */
+ .jt-photo{background-position:72% center}
+ .jt-card{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* Reduced motion: a still photo that scrolls normally with the section */
+@media (prefers-reduced-motion:reduce){
+ .jt-photo{position:absolute;inset:0;width:auto;height:auto}
+}
+
+/* ---------- Company logos, directly on the photo ----------
+   No card: each logo sits on a soft light glow with no edge, which keeps the blue, navy and red readable. */
+.jt .jt-item .jt-org,.jt .jt-item.is-current .jt-org,.jt .jt-item .jt-org:hover{align-items:center;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;text-align:center;transform:none}
+.jt .jt-item .jt-org:after{display:none}
+.jt .jt-org h3.jt-brand{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 26px;border:0;transition:transform .3s ease}
+.jt .jt-org h3.jt-brand:before{content:'';position:absolute;z-index:-1;inset:-22px -48px;background:radial-gradient(closest-side,rgba(255,255,255,.97),rgba(255,255,255,.92) 48%,rgba(255,255,255,.55) 72%,rgba(255,255,255,0))}
+.jt .jt-org h3.jt-brand:after{display:none}
+.jt-logo{display:block;width:var(--w);max-width:100%;height:auto}
+.jt-more{font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--jt-ink);white-space:nowrap}
+@media (hover:hover){.jt .jt-org:hover h3.jt-brand{transform:scale(1.05)}}
+@media (prefers-reduced-motion:no-preference){
+ /* Logos fade up rather than slide in */
+ .jt.is-animated .jt-item .jt-org{translate:0 18px}
+ .jt.is-animated .jt-item.is-in .jt-org{translate:0 0}
+}
+@media (max-width:1023px){
+ .jt-logo{width:calc(var(--w) * .8)}
+ .jt .jt-org h3.jt-brand{padding:14px 10px;font-size:1.15rem}
+ .jt .jt-org h3.jt-brand:before{inset:-16px -26px}
+}
+/* Phones: logo above its own role card */
+@media (max-width:767px){
+ .jt-item{grid-template-rows:auto 1fr}
+ .jt .jt-item .jt-org{grid-column:2;align-items:flex-start;justify-content:center;height:80px;margin-bottom:6px}
+ .jt .jt-org h3.jt-brand{padding:8px 22px;gap:2px}
+ .jt .jt-org h3.jt-brand:before{inset:-8px -26px}
+ .jt-logo{width:calc(var(--w) * .68)}
+ .jt-more{font-size:.7rem}
+ .jt .jt-item .jt-detail{padding:16px;border:1px solid var(--jt-gold);border-radius:var(--jt-radius)}
+ .jt .jt-item:not(.is-current) .jt-detail{box-shadow:0 22px 40px -24px rgba(36,35,33,.7)}
+ .jt .jt-item.is-current .jt-detail{border-width:2px}
+ .jt-seg{top:40px}
+ .jt-marker{margin-top:32px}
+ .jt-item.is-current .jt-marker{margin-top:27px}
+}
