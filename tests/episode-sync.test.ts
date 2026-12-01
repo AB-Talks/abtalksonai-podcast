@@ -9,7 +9,7 @@ const id='newEpisode1';
 const video=(videoId:string,title='A full AI conversation',duration='41:00',style='THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT')=>({lockupViewModel:{contentId:videoId,contentType:'LOCKUP_CONTENT_TYPE_VIDEO',metadata:{lockupMetadataViewModel:{title:{content:title}}},contentImage:{thumbnailViewModel:{overlays:[{thumbnailBottomOverlayViewModel:{badges:[{thumbnailBadgeViewModel:{text:duration,badgeStyle:style}}]}}]}}}});
 const page=(videos:any[],channelId=CHANNEL_ID)=>`<script>var ytInitialData = ${JSON.stringify({metadata:{channelMetadataRenderer:{externalId:channelId}},contents:{twoColumnBrowseResultsRenderer:{tabs:[{tabRenderer:{selected:true,content:{richGridRenderer:{contents:videos}}}}]}}})};</script>`;
 const fresh=()=>parseChannelPage(page([video(id)]))[0];
-const cacheKey='abtalksonai-podcast:youtube-full-episodes:v1';
+const cacheKey='abtalksonai-podcast:youtube-full-episodes:v2';
 const request=async(method='GET')=>{let body='';const headers:Record<string,string>={};const response:any={statusCode:200,setHeader:(name:string,value:string)=>headers[name]=value,end:(text='')=>{body=text}};await handler({method} as any,response);return {body,headers,status:response.statusCode}};
 
 test('only released, full-length uploads enter the catalogue',()=>{
@@ -30,6 +30,19 @@ test('publication dates come from the official source and future premieres are e
  assert.equal(dates.get(id),'2026-10-28T12:15:11Z');
  const html=`var ytInitialPlayerResponse = ${JSON.stringify({playabilityStatus:{status:'OK'},videoDetails:{videoId:id,channelId:CHANNEL_ID,lengthSeconds:'2460'},microformat:{playerMicroformatRenderer:{publishDate:'2099-01-01'}}})};`;
  assert.equal(enrichFromWatch(fresh(),html),null);
+});
+test('a watch page YouTube refuses to serve keeps the video, only without a date',()=>{
+ const blocked=`var ytInitialPlayerResponse = ${JSON.stringify({playabilityStatus:{status:'LOGIN_REQUIRED',reason:"Sign in to confirm you're not a bot"}})};`;
+ assert.deepEqual(enrichFromWatch(fresh(),blocked),fresh());
+ const live=`var ytInitialPlayerResponse = ${JSON.stringify({playabilityStatus:{status:'OK'},videoDetails:{videoId:id,channelId:CHANNEL_ID,lengthSeconds:'2460',isLive:true}})};`;
+ assert.equal(enrichFromWatch(fresh(),live),null);
+ const other=`var ytInitialPlayerResponse = ${JSON.stringify({playabilityStatus:{status:'OK'},videoDetails:{videoId:id,channelId:'another-channel',lengthSeconds:'2460'}})};`;
+ assert.equal(enrichFromWatch(fresh(),other),null);
+});
+test('a curated entry with an empty summary keeps the YouTube summary',()=>{
+ const known={...fresh(),guest:'Verified Guest',title:'Reviewed title',summary:''};
+ const [m]=mergeEpisodes([known],[{...fresh(),summary:'From YouTube.'}]);
+ assert.equal(m.title,'Reviewed title');assert.equal(m.summary,'From YouTube.');
 });
 test('new releases become first while curated guest facts and every archived entry survive',()=>{
  const known={...fresh(),guest:'Verified Guest',topic:'Startups',title:'Reviewed title',portrait:'verified'};

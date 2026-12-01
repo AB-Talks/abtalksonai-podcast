@@ -98,9 +98,13 @@ export function enrichFromWatch(episode, html) {
     const player = embeddedJson(html, 'ytInitialPlayerResponse');
     const details = player.videoDetails;
     const metadata = player.microformat?.playerMicroformatRenderer;
-    if (details?.videoId !== episode.id || details?.channelId !== CHANNEL_ID)
+    // YouTube often refuses watch pages to servers ("confirm you're not a bot"). The channel page already
+    // listed this as a released, full-length video, so an unreadable watch page keeps it, just without a date.
+    if (player.playabilityStatus?.status !== 'OK' || !details?.videoId)
+        return episode;
+    if (details.videoId !== episode.id || details.channelId !== CHANNEL_ID)
         return null;
-    if (player.playabilityStatus?.status !== 'OK' || details.isLive || details.isUpcoming || metadata?.liveBroadcastDetails?.isLiveNow)
+    if (details.isLive || details.isUpcoming || metadata?.liveBroadcastDetails?.isLiveNow)
         return null;
     const seconds = Number(details.lengthSeconds);
     const publishedAt = metadata?.publishDate || metadata?.uploadDate;

@@ -5,7 +5,7 @@ import {CHANNEL_URL,loadChannelEpisodes} from '../server/youtube.js';
 import type {EpisodeFeed} from '../src/live-types.ts';
 import seed from '../src/auto-episodes.json' with {type:'json'};
 
-const CACHE_KEY='abtalksonai-podcast:youtube-full-episodes:v1';
+const CACHE_KEY='abtalksonai-podcast:youtube-full-episodes:v2';
 export default async function handler(req:IncomingMessage,res:ServerResponse){
  res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('X-Content-Type-Options','nosniff');
  if(req.method!=='GET'&&req.method!=='HEAD'){res.setHeader('Allow','GET, HEAD');res.statusCode=405;res.end(JSON.stringify({error:'Method not allowed'}));return}
