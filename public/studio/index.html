@@ -717,7 +717,7 @@ page();requestAnimationFrame(loop);
 /* ---------- booking ---------- */
 /* Live availability comes from /api/studio/slots; the server re-checks price and time before taking payment. */
 const IST=330*60000,HOLD_MS=14*60000;
-let avail=null,busyLoad=null,day=0,pick=null,paying=false,held=null,booked=false,rzpLoad=null,mode="request";
+let avail=null,busyLoad=null,day=-1,pick=null,paying=false,held=null,booked=false,rzpLoad=null,mode="request";
 /* "request": no payment, the team calls back. "pay": Razorpay checkout. The server decides (STUDIO_PAYMENTS). */
 const PAY_COPY={intro:"Sessions run from 9 AM to 10 PM, every day of the week. Your reservation is confirmed once payment is received.",
   step:"Confirm and pay",stepLead:"Pay securely by UPI, card or net banking. Your receipt follows by email.",
@@ -777,10 +777,10 @@ function draw(){
   const date=days[day],office=st.pkg==="office",len=PKGS[st.pkg].hours;
   const slots=office?[{h:avail.open,e:avail.close,t:"9:00 AM to 10:00 PM"}]
     :[...Array(avail.close-len-avail.open+1)].map((_,i)=>{const h=avail.open+i;return {h,e:h+len,t:hourLabel(h)}});
-  const any=slots.some(s=>free(date,s.h,s.e));
+  const any=!!date&&slots.some(s=>free(date,s.h,s.e));
   $("cal").innerHTML=`<div class="days">${days.map((x,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===day}">${dayLabel(x,{weekday:"short"})}<b>${dayLabel(x,{day:"numeric"})}</b></button>`).join("")}</div>
-    <div class="slots">${slots.map(s=>`<button type="button" data-t="${s.h}" aria-pressed="${!!pick&&pick.date===date&&pick.hour===s.h}"${free(date,s.h,s.e)?"":" disabled"}${office?' style="grid-column:1/-1"':""}>${s.t}</button>`).join("")}</div>
-    <p class="note">${any?"Times are India time. Crossed-out times are taken.":"Nothing free on this day. Try another date."}</p>`;
+    ${date?`<div class="slots">${slots.map(s=>`<button type="button" data-t="${s.h}" aria-pressed="${!!pick&&pick.date===date&&pick.hour===s.h}"${free(date,s.h,s.e)?"":" disabled"}${office?' style="grid-column:1/-1"':""}>${s.t}</button>`).join("")}</div>
+    <p class="note">${any?"Times are India time. Crossed-out times are taken.":"Nothing free on this day. Try another date."}</p>`:'<p class="note">Select a date to see the available times.</p>'}`;
   $("cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{day=+b.dataset.d;pick=null;st.when="";summary();draw()});
   $("cal").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
     const h=+b.dataset.t;pick={date,hour:h};
