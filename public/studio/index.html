@@ -306,6 +306,12 @@ footer .legal a{color:var(--mute);display:inline-flex;align-items:center;min-hei
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;transition-delay:0s!important}
 }
+footer .addr{border:0;padding:0;margin:0}
+footer .addr summary{display:inline-flex;align-items:center;min-height:44px;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}
+footer .addr summary::-webkit-details-marker{display:none}
+footer .addr summary::after{content:none}
+footer .addr p{margin:4px 0 0;padding:0;font:inherit;color:inherit;line-height:1.7}
+footer .addr a{color:inherit;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -375,6 +381,7 @@ footer .legal a{color:var(--mute);display:inline-flex;align-items:center;min-hei
       <h2 class="split">The room is lit <em>before</em> you arrive.</h2>
       <p class="lead fx" style="--d:350">Studio lights are set and the set is dressed. No stands to fight, no settings to guess. Walk in, sit down and start talking.</p>
       <div class="ctas fx" style="--d:500"><a class="btn solid" href="#book">Reserve a lit set <span class="ar">→</span></a><span class="pn"><b>₹999</b>per hour</span></div>
+      <p class="fx" style="--d:600;margin-top:16px;font-size:14px;line-height:1.7">BigBets - Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://share.google/ldWsDDGBK5k3631Qs" target="_blank" rel="noopener" style="text-decoration:underline">Open in Google Maps ↗</a></p>
     </article>
     <article class="ch" data-c="2">
       <p class="k">Angles</p>
@@ -523,18 +530,13 @@ footer .legal a{color:var(--mute);display:inline-flex;align-items:center;min-hei
 <footer><div class="wrap">
   <span class="mark" style="color:var(--ink)">AB TALKS<small>Studio</small></span>
   <span>Open daily, 9 AM to 10 PM</span>
-  <span id="addr"></span>
+  <details class="addr"><summary>Crossings Republik, Ghaziabad</summary><p><strong>BigBets - Podcast Studio</strong><br>Panchsheel Wellington, Crossings Republik,<br>Ghaziabad, Uttar Pradesh 201016<br><a href="https://share.google/ldWsDDGBK5k3631Qs" target="_blank" rel="noopener">Open in Google Maps ↗</a></p></details>
   <span>team@abtalks.in</span>
 </div><div class="wrap legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund-policy">Refunds</a><a href="/contact">Contact</a></div></footer>
 
 <script>
 {
-/* ===== Edit these to go live ===== */
-const CONFIG={
-  address:"Crossing Republik, Ghaziabad"
-  /* Payments run through Razorpay via /api/studio; prices are checked on the server */
-};
-/* ================================== */
+/* Payments run through Razorpay via /api/studio; prices are checked on the server */
 const PKGS={
   record:{name:"Record",kicker:"Self recording",price:999,hours:1,blurb:"One hour in studio",items:["Three-camera professional setup","1 hour studio time","1 hour recording"]},
   full:{name:"Full Production",kicker:"Recorded, edited, delivered",price:3999,hours:2,blurb:"Two hours, fully edited",items:["Three-camera professional setup","2 hours studio time","1 hour recording","Professionally edited episode <em>(no B-roll or subtitles)</em>","Thumbnail design","Three reels, up to 1 minute each","Cinematic teaser, up to 1 minute","Tea and coffee for host and guest"]},
@@ -551,7 +553,6 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FINE=matchMedia("(pointer: fine)").matches;
 const st={pkg:"record",set:"1",when:""};
-$("addr").textContent=CONFIG.address;
 
 /* split headings into rising words */
 document.querySelectorAll(".split").forEach(h=>{
