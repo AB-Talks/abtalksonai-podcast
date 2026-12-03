@@ -388,7 +388,7 @@ footer .addr a{color:inherit;text-decoration:underline}
       <h2 class="split">The room is lit <em>before</em> you arrive.</h2>
       <p class="lead fx" style="--d:350">Studio lights are set and the set is dressed. No stands to fight, no settings to guess. Walk in, sit down and start talking.</p>
       <div class="ctas fx" style="--d:500"><a class="btn solid" href="#book">Reserve a lit set <span class="ar">→</span></a><span class="pn"><b>₹999</b>per hour</span></div>
-      <p class="fx" style="--d:600;margin-top:16px;font-size:14px;line-height:1.7">BigBets - Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://share.google/ldWsDDGBK5k3631Qs" target="_blank" rel="noopener" style="text-decoration:underline">Open in Google Maps ↗</a></p>
+      <p class="fx" style="--d:600;margin-top:16px;font-size:14px;line-height:1.7">BigBets - Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=BigBets+Podcast+Studio%2C+Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad" target="_blank" rel="noopener" style="text-decoration:underline">Open in Google Maps ↗</a></p>
     </article>
     <article class="ch" data-c="2">
       <p class="k">Angles</p>
@@ -537,7 +537,7 @@ footer .addr a{color:inherit;text-decoration:underline}
 <footer><div class="wrap">
   <span class="mark" style="color:var(--ink)">AB TALKS<small>Studio</small></span>
   <span>Open daily, 9 AM to 10 PM</span>
-  <details class="addr"><summary>Crossings Republik, Ghaziabad</summary><p><strong>BigBets - Podcast Studio</strong><br>Panchsheel Wellington, Crossings Republik,<br>Ghaziabad, Uttar Pradesh 201016<br><a href="https://share.google/ldWsDDGBK5k3631Qs" target="_blank" rel="noopener">Open in Google Maps ↗</a></p></details>
+  <details class="addr"><summary>Crossings Republik, Ghaziabad</summary><p><strong>BigBets - Podcast Studio</strong><br>Panchsheel Wellington, Crossings Republik,<br>Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=BigBets+Podcast+Studio%2C+Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad" target="_blank" rel="noopener">Open in Google Maps ↗</a></p></details>
   <span>team@abtalks.in</span>
 </div><div class="wrap legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund-policy">Refunds</a><a href="/contact">Contact</a></div></footer>
 
@@ -791,7 +791,7 @@ function draw(){
   const any=!!date&&slots.some(s=>free(date,s.h,s.e));
   $("cal").innerHTML=`<div class="days">${days.map((x,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===day}">${dayLabel(x,{weekday:"short"})}<b>${dayLabel(x,{day:"numeric"})}</b></button>`).join("")}</div>
     ${date?`<div class="slots">${slots.map(s=>`<button type="button" data-t="${s.h}" aria-pressed="${!!pick&&pick.date===date&&pick.hour===s.h}"${free(date,s.h,s.e)?"":" disabled"}${office?' style="grid-column:1/-1"':""}>${s.t}</button>`).join("")}</div>
-    <p class="note">${any?"Times are India time. Crossed-out times are taken.":"Nothing free on this day. Try another date."}</p>`:'<p class="note">Select a date to see the available times.</p>'}${pick?'<p class="venue"><i class="dot" aria-hidden="true"></i><span>BigBets - Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://share.google/ldWsDDGBK5k3631Qs" target="_blank" rel="noopener">Open in Google Maps ↗</a></span></p>':""}`;
+    <p class="note">${any?"Times are India time. Crossed-out times are taken.":"Nothing free on this day. Try another date."}</p>`:'<p class="note">Select a date to see the available times.</p>'}${pick?'<p class="venue"><i class="dot" aria-hidden="true"></i><span>BigBets - Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=BigBets+Podcast+Studio%2C+Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad" target="_blank" rel="noopener">Open in Google Maps ↗</a></span></p>':""}`;
   $("cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{day=+b.dataset.d;pick=null;st.when="";summary();draw()});
   $("cal").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
     const h=+b.dataset.t;pick={date,hour:h};

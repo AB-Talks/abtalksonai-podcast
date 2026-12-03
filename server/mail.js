@@ -3,7 +3,10 @@
 // signed HMAC-SHA256 over `${timestamp}.${body}`. ABT-Mailer never sends the same eventId twice.
 import {createHmac} from 'node:crypto';
 
-export const STUDIO_ADDRESS='Crossing Republik, Ghaziabad';
+export const STUDIO_ADDRESS='BigBets – Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016';
+export const STUDIO_AREA='Crossings Republik, Ghaziabad';
+export const STUDIO_MAP='https://www.google.com/maps/search/?api=1&query=BigBets+Podcast+Studio%2C+Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad';
+const mapLink=()=>`<a href="${STUDIO_MAP}" style="color:#8a6d3b">Open in Google Maps</a>`;
 export const TEAM_REPLY_TO='team@abtalks.in';
 /** Sender: team@abtalks.in unless MAIL_FROM_EMAIL says otherwise. Its domain must be verified in the mailer's SES. */
 const from=()=>({email:process.env.MAIL_FROM_EMAIL||TEAM_REPLY_TO,name:process.env.MAIL_FROM_NAME||'ABTalks'});
@@ -68,7 +71,7 @@ function layout(title,inner){
 <h1 style="margin:0 0 16px;font-size:22px;color:#191513">${esc(title)}</h1>
 ${inner}
 </td></tr>
-<tr><td style="padding:16px 28px;border-top:1px solid #eee5d6;font-size:12px;color:#7a7065">ABTalks Studio, ${esc(STUDIO_ADDRESS)} · Questions: <a href="mailto:${TEAM_REPLY_TO}" style="color:#8a6d3b">${TEAM_REPLY_TO}</a></td></tr>
+<tr><td style="padding:16px 28px;border-top:1px solid #eee5d6;font-size:12px;color:#7a7065">ABTalks Studio, ${esc(STUDIO_AREA)} · Questions: <a href="mailto:${TEAM_REPLY_TO}" style="color:#8a6d3b">${TEAM_REPLY_TO}</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 const p=t=>`<p style="margin:0 0 14px;font-size:15px;line-height:1.6">${t}</p>`;
@@ -89,10 +92,10 @@ export function bookingConfirmedMail(b){
     kind:'studio.booking_confirmed',id:`studio-confirmed-${b.id}`,to:b.email,essential:true,
     subject:`You're booked: ABTalks Studio, ${whenText(b)}`,
     html:layout("You're booked",p(`Hi ${esc(first)}, thank you for booking the ABTalks Studio. Here are your details:`)+rows(pairs)+
-      p(`<b>Where:</b> ${esc(STUDIO_ADDRESS)}. Reply to this email if you need directions.`)+
+      p(`<b>Where:</b> ${esc(STUDIO_ADDRESS)}. ${mapLink()}`)+
       p('Please arrive 10 minutes early so we can set up lights and sound. Bring anything you want on camera, and your guest if you have one.')+
       p(`Need to change something? Reply to this email or write to <a href="mailto:${TEAM_REPLY_TO}">${TEAM_REPLY_TO}</a>.`)),
-    text:`Hi ${first}, thank you for booking the ABTalks Studio.\n\n${textRows(pairs)}\n\nWhere: ${STUDIO_ADDRESS}. Reply to this email if you need directions.\nPlease arrive 10 minutes early.\n\nQuestions: ${TEAM_REPLY_TO}`
+    text:`Hi ${first}, thank you for booking the ABTalks Studio.\n\n${textRows(pairs)}\n\nWhere: ${STUDIO_ADDRESS}\nMap: ${STUDIO_MAP}\nPlease arrive 10 minutes early.\n\nQuestions: ${TEAM_REPLY_TO}`
   };
 }
 
@@ -127,9 +130,9 @@ export function bookingReminderMail(b){
     kind:'studio.booking_reminder',id:`studio-reminder-${b.id}`,to:b.email,
     subject:`Tomorrow at ABTalks Studio: ${whenText(b)}`,
     html:layout('See you tomorrow',p(`Hi ${esc(first)}, a quick reminder about your session tomorrow.`)+rows(pairs)+
-      p(`<b>Where:</b> ${esc(STUDIO_ADDRESS)}. Please arrive 10 minutes early.`)+
+      p(`<b>Where:</b> ${esc(STUDIO_ADDRESS)}. ${mapLink()}. Please arrive 10 minutes early.`)+
       p(`Running late or need to reschedule? Write to <a href="mailto:${TEAM_REPLY_TO}">${TEAM_REPLY_TO}</a>.`)),
-    text:`Hi ${first}, a reminder about your ABTalks Studio session tomorrow.\n\n${textRows(pairs)}\n\nWhere: ${STUDIO_ADDRESS}. Please arrive 10 minutes early.\nQuestions: ${TEAM_REPLY_TO}`
+    text:`Hi ${first}, a reminder about your ABTalks Studio session tomorrow.\n\n${textRows(pairs)}\n\nWhere: ${STUDIO_ADDRESS}\nMap: ${STUDIO_MAP}\nPlease arrive 10 minutes early.\nQuestions: ${TEAM_REPLY_TO}`
   };
 }
 
