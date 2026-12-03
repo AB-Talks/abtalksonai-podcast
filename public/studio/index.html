@@ -306,6 +306,19 @@ footer .legal a{color:var(--mute);display:inline-flex;align-items:center;min-hei
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important;transition-delay:0s!important}
 }
+.venue{display:flex;gap:12px;margin-top:18px;font-size:14px;line-height:1.7;color:var(--ink)}
+.venue a{color:inherit;text-decoration:underline}
+.venue .dot{flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%;background:#3DDC68;box-shadow:0 0 8px #3DDC68;animation:venueBlink 1.2s ease-in-out infinite}
+@keyframes venueBlink{50%{opacity:.2}}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:clip}
+footer .addr{border:0;padding:0;margin:0}
+footer .addr summary{display:inline-flex;align-items:center;min-height:44px;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}
+footer .addr summary::-webkit-details-marker{display:none}
+footer .addr summary::after{content:none}
+footer .addr p{margin:4px 0 0;padding:0;font:inherit;color:inherit;line-height:1.7}
+footer .addr a{color:inherit;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -375,6 +388,7 @@ footer .legal a{color:var(--mute);display:inline-flex;align-items:center;min-hei
       <h2 class="split">The room is lit <em>before</em> you arrive.</h2>
       <p class="lead fx" style="--d:350">Studio lights are set and the set is dressed. No stands to fight, no settings to guess. Walk in, sit down and start talking.</p>
       <div class="ctas fx" style="--d:500"><a class="btn solid" href="#book">Reserve a lit set <span class="ar">→</span></a><span class="pn"><b>₹999</b>per hour</span></div>
+      <p class="fx" style="--d:600;margin-top:16px;font-size:14px;line-height:1.7">BigBets - Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=BigBets+Podcast+Studio%2C+Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad" target="_blank" rel="noopener" style="text-decoration:underline">Open in Google Maps ↗</a></p>
     </article>
     <article class="ch" data-c="2">
       <p class="k">Angles</p>
@@ -523,18 +537,14 @@ footer .legal a{color:var(--mute);display:inline-flex;align-items:center;min-hei
 <footer><div class="wrap">
   <span class="mark" style="color:var(--ink)">AB TALKS<small>Studio</small></span>
   <span>Open daily, 9 AM to 10 PM</span>
-  <span id="addr"></span>
+  <details class="addr"><summary>Crossings Republik, Ghaziabad</summary><p><strong>BigBets - Podcast Studio</strong><br>Panchsheel Wellington, Crossings Republik,<br>Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=BigBets+Podcast+Studio%2C+Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad" target="_blank" rel="noopener">Open in Google Maps ↗</a></p></details>
   <span>team@abtalks.in</span>
 </div><div class="wrap legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund-policy">Refunds</a><a href="/contact">Contact</a></div></footer>
 
+<script src="/studio/vendor/lenis.min.js"></script>
 <script>
 {
-/* ===== Edit these to go live ===== */
-const CONFIG={
-  address:"Crossing Republik, Ghaziabad"
-  /* Payments run through Razorpay via /api/studio; prices are checked on the server */
-};
-/* ================================== */
+/* Payments run through Razorpay via /api/studio; prices are checked on the server */
 const PKGS={
   record:{name:"Record",kicker:"Self recording",price:999,hours:1,blurb:"One hour in studio",items:["Three-camera professional setup","1 hour studio time","1 hour recording"]},
   full:{name:"Full Production",kicker:"Recorded, edited, delivered",price:3999,hours:2,blurb:"Two hours, fully edited",items:["Three-camera professional setup","2 hours studio time","1 hour recording","Professionally edited episode <em>(no B-roll or subtitles)</em>","Thumbnail design","Three reels, up to 1 minute each","Cinematic teaser, up to 1 minute","Tea and coffee for host and guest"]},
@@ -551,7 +561,6 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FINE=matchMedia("(pointer: fine)").matches;
 const st={pkg:"record",set:"1",when:""};
-$("addr").textContent=CONFIG.address;
 
 /* split headings into rising words */
 document.querySelectorAll(".split").forEach(h=>{
@@ -687,6 +696,8 @@ function loop(t){
 }
 pin.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")ptr={x:e.clientX,y:e.clientY-pin.getBoundingClientRect().top}});
 
+/* smooth wheel scrolling; off for reduced motion, and native on touch */
+const lenis=window.Lenis&&!RM?new window.Lenis({autoRaf:true,lerp:.09}):null;
 /* page-level scroll work */
 const railLinks=[...document.querySelectorAll("#rail a")],ksecs=[...document.querySelectorAll("[data-k]")],closeBg=$("closeBg"),inset=$("inset");
 function page(){
@@ -717,7 +728,7 @@ page();requestAnimationFrame(loop);
 /* ---------- booking ---------- */
 /* Live availability comes from /api/studio/slots; the server re-checks price and time before taking payment. */
 const IST=330*60000,HOLD_MS=14*60000;
-let avail=null,busyLoad=null,day=0,pick=null,paying=false,held=null,booked=false,rzpLoad=null,mode="request";
+let avail=null,busyLoad=null,day=-1,pick=null,paying=false,held=null,booked=false,rzpLoad=null,mode="request";
 /* "request": no payment, the team calls back. "pay": Razorpay checkout. The server decides (STUDIO_PAYMENTS). */
 const PAY_COPY={intro:"Sessions run from 9 AM to 10 PM, every day of the week. Your reservation is confirmed once payment is received.",
   step:"Confirm and pay",stepLead:"Pay securely by UPI, card or net banking. Your receipt follows by email.",
@@ -777,10 +788,10 @@ function draw(){
   const date=days[day],office=st.pkg==="office",len=PKGS[st.pkg].hours;
   const slots=office?[{h:avail.open,e:avail.close,t:"9:00 AM to 10:00 PM"}]
     :[...Array(avail.close-len-avail.open+1)].map((_,i)=>{const h=avail.open+i;return {h,e:h+len,t:hourLabel(h)}});
-  const any=slots.some(s=>free(date,s.h,s.e));
+  const any=!!date&&slots.some(s=>free(date,s.h,s.e));
   $("cal").innerHTML=`<div class="days">${days.map((x,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===day}">${dayLabel(x,{weekday:"short"})}<b>${dayLabel(x,{day:"numeric"})}</b></button>`).join("")}</div>
-    <div class="slots">${slots.map(s=>`<button type="button" data-t="${s.h}" aria-pressed="${!!pick&&pick.date===date&&pick.hour===s.h}"${free(date,s.h,s.e)?"":" disabled"}${office?' style="grid-column:1/-1"':""}>${s.t}</button>`).join("")}</div>
-    <p class="note">${any?"Times are India time. Crossed-out times are taken.":"Nothing free on this day. Try another date."}</p>`;
+    ${date?`<div class="slots">${slots.map(s=>`<button type="button" data-t="${s.h}" aria-pressed="${!!pick&&pick.date===date&&pick.hour===s.h}"${free(date,s.h,s.e)?"":" disabled"}${office?' style="grid-column:1/-1"':""}>${s.t}</button>`).join("")}</div>
+    <p class="note">${any?"Times are India time. Crossed-out times are taken.":"Nothing free on this day. Try another date."}</p>`:'<p class="note">Select a date to see the available times.</p>'}${pick?'<p class="venue"><i class="dot" aria-hidden="true"></i><span>BigBets - Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=BigBets+Podcast+Studio%2C+Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad" target="_blank" rel="noopener">Open in Google Maps ↗</a></span></p>':""}`;
   $("cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{day=+b.dataset.d;pick=null;st.when="";summary();draw()});
   $("cal").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
     const h=+b.dataset.t;pick={date,hour:h};
@@ -875,8 +886,8 @@ document.addEventListener("click",e=>{
   const a=e.target.closest('a[href^="#"]');if(!a)return;
   e.preventDefault();if(a.getAttribute("aria-disabled")==="true")return;
   const beh=RM?"auto":"smooth";
-  if(a.dataset.p!==undefined){const top=story.getBoundingClientRect().top+scrollY;scrollTo({top:top+(+a.dataset.p)*(story.offsetHeight-innerHeight),behavior:beh});return}
-  const el=document.getElementById(a.getAttribute("href").slice(1));if(el)el.scrollIntoView({behavior:beh});
+  if(a.dataset.p!==undefined){const top=story.getBoundingClientRect().top+scrollY;const y=top+(+a.dataset.p)*(story.offsetHeight-innerHeight);if(lenis)lenis.scrollTo(y);else scrollTo({top:y,behavior:beh});return}
+  const el=document.getElementById(a.getAttribute("href").slice(1));if(el){if(lenis)lenis.scrollTo(el);else el.scrollIntoView({behavior:beh})}
 });
 opts();calendar();
 }
