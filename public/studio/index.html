@@ -310,6 +310,9 @@ footer .legal a{color:var(--mute);display:inline-flex;align-items:center;min-hei
 .venue a{color:inherit;text-decoration:underline}
 .venue .dot{flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%;background:#3DDC68;box-shadow:0 0 8px #3DDC68;animation:venueBlink 1.2s ease-in-out infinite}
 @keyframes venueBlink{50%{opacity:.2}}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:clip}
 </style>
 </head>
 <body>
@@ -531,6 +534,7 @@ footer .legal a{color:var(--mute);display:inline-flex;align-items:center;min-hei
   <span>team@abtalks.in</span>
 </div><div class="wrap legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund-policy">Refunds</a><a href="/contact">Contact</a></div></footer>
 
+<script src="/studio/vendor/lenis.min.js"></script>
 <script>
 {
 /* ===== Edit these to go live ===== */
@@ -691,6 +695,8 @@ function loop(t){
 }
 pin.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")ptr={x:e.clientX,y:e.clientY-pin.getBoundingClientRect().top}});
 
+/* smooth wheel scrolling; off for reduced motion, and native on touch */
+const lenis=window.Lenis&&!RM?new window.Lenis({autoRaf:true,lerp:.09}):null;
 /* page-level scroll work */
 const railLinks=[...document.querySelectorAll("#rail a")],ksecs=[...document.querySelectorAll("[data-k]")],closeBg=$("closeBg"),inset=$("inset");
 function page(){
@@ -879,8 +885,8 @@ document.addEventListener("click",e=>{
   const a=e.target.closest('a[href^="#"]');if(!a)return;
   e.preventDefault();if(a.getAttribute("aria-disabled")==="true")return;
   const beh=RM?"auto":"smooth";
-  if(a.dataset.p!==undefined){const top=story.getBoundingClientRect().top+scrollY;scrollTo({top:top+(+a.dataset.p)*(story.offsetHeight-innerHeight),behavior:beh});return}
-  const el=document.getElementById(a.getAttribute("href").slice(1));if(el)el.scrollIntoView({behavior:beh});
+  if(a.dataset.p!==undefined){const top=story.getBoundingClientRect().top+scrollY;const y=top+(+a.dataset.p)*(story.offsetHeight-innerHeight);if(lenis)lenis.scrollTo(y);else scrollTo({top:y,behavior:beh});return}
+  const el=document.getElementById(a.getAttribute("href").slice(1));if(el){if(lenis)lenis.scrollTo(el);else el.scrollIntoView({behavior:beh})}
 });
 opts();calendar();
 }
