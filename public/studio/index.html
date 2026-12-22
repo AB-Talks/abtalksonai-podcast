@@ -346,6 +346,12 @@ html.lenis,html.lenis body{height:auto}
 .welcome .btn:hover,.welcome .btn:active{background:var(--bg);border-color:var(--bg);color:var(--ink)}
 .welcome .skip{margin-top:6px;min-height:40px;background:none;border:0;color:var(--bg);font:500 .875rem var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .welcome .x{position:absolute;z-index:1;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:rgba(15,13,12,.65);border:0;color:#fff;font-size:26px;cursor:pointer}
+footer .addr{border:0;padding:0;margin:0}
+footer .addr summary{display:inline-flex;align-items:center;min-height:44px;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}
+footer .addr summary::-webkit-details-marker{display:none}
+footer .addr summary::after{content:none}
+footer .addr p{margin:4px 0 0;padding:0;font:inherit;color:inherit;line-height:1.7}
+footer .addr a{color:inherit;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -586,19 +592,14 @@ html.lenis,html.lenis body{height:auto}
 <footer><div class="wrap">
   <span class="mark" style="color:var(--ink)">AB TALKS<small>Studio</small></span>
   <span>Open daily, 9 AM to 10 PM</span>
-  <span id="addr"></span>
+  <details class="addr"><summary>Crossings Republik, Ghaziabad</summary><p><strong>BigBets - Podcast Studio</strong><br>Panchsheel Wellington, Crossings Republik,<br>Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=BigBets+Podcast+Studio%2C+Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad" target="_blank" rel="noopener">Open in Google Maps ↗</a></p></details>
   <span>team@abtalks.in</span>
 </div><div class="wrap legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund-policy">Refunds</a><a href="/contact">Contact</a></div></footer>
 
 <script src="/studio/vendor/lenis.min.js"></script>
 <script>
 {
-/* ===== Edit these to go live ===== */
-const CONFIG={
-  address:"Crossing Republik, Ghaziabad"
-  /* Payments run through Razorpay via /api/studio; prices are checked on the server */
-};
-/* ================================== */
+/* Payments run through Razorpay via /api/studio; prices are checked on the server */
 const PKGS={
   record:{name:"Record",kicker:"Self recording",price:999,hours:1,blurb:"One hour in studio",items:["Three-camera professional setup","1 hour studio time","1 hour recording"]},
   full:{name:"Full Production",kicker:"Recorded, edited, delivered",price:3999,hours:2,blurb:"Two hours, fully edited",items:["Three-camera professional setup","2 hours studio time","1 hour recording","Professionally edited episode <em>(no B-roll or subtitles)</em>","Thumbnail design","Three reels, up to 1 minute each","Cinematic teaser, up to 1 minute","Tea and coffee for host and guest"]},
@@ -616,7 +617,6 @@ const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const LOW=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||!!navigator.connection?.saveData;
 const FINE=matchMedia("(pointer: fine)").matches;
 const st={pkg:"record",set:"1",when:""};
-$("addr").textContent=CONFIG.address;
 
 /* split headings into rising words */
 document.querySelectorAll(".split").forEach(h=>{
@@ -862,7 +862,7 @@ function draw(){
   const any=!!date&&slots.some(s=>free(date,s.h,s.e));
   $("cal").innerHTML=`<div class="days">${days.map((x,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===day}">${dayLabel(x,{weekday:"short"})}<b>${dayLabel(x,{day:"numeric"})}</b></button>`).join("")}</div>
     ${date?`<div class="slots">${slots.map(s=>`<button type="button" data-t="${s.h}" aria-pressed="${!!pick&&pick.date===date&&pick.hour===s.h}"${free(date,s.h,s.e)?"":" disabled"}${office?' style="grid-column:1/-1"':""}>${s.t}</button>`).join("")}</div>
-    <p class="note">${any?"Times are India time. Crossed-out times are taken.":"Nothing free on this day. Try another date."}</p>`:'<p class="note">Select a date to see the available times.</p>'}${pick?'<p class="venue"><i class="dot" aria-hidden="true"></i><span>BigBets - Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://share.google/ldWsDDGBK5k3631Qs" target="_blank" rel="noopener">Open in Google Maps ↗</a></span></p>':""}`;
+    <p class="note">${any?"Times are India time. Crossed-out times are taken.":"Nothing free on this day. Try another date."}</p>`:'<p class="note">Select a date to see the available times.</p>'}${pick?'<p class="venue"><i class="dot" aria-hidden="true"></i><span>BigBets - Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=BigBets+Podcast+Studio%2C+Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad" target="_blank" rel="noopener">Open in Google Maps ↗</a></span></p>':""}`;
   $("cal").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{day=+b.dataset.d;pick=null;st.when="";summary();draw()});
   $("cal").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
     const h=+b.dataset.t;pick={date,hour:h};

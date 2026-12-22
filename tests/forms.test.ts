@@ -58,3 +58,13 @@ test('a Studio request emails the customer that the team will reach out, and ale
   const t=teamStudioRequestMail(r,'team@abtalks.in');
   assert.equal(t.id,'studio-request-team-r1-team@abtalks.in');assert.match(t.text,/\+919876543210/);assert.match(t.text,/not held/);
 });
+
+test('booking emails give the full studio address with a Google Maps link',async()=>{
+  const {bookingConfirmedMail,bookingReminderMail,STUDIO_MAP}=await import('../server/mail.js');
+  const b={id:'b1',package:'record',resource:'set-1',starts_at:'2026-12-05T05:30:00Z',ends_at:'2026-12-05T06:30:00Z',name:'Asha',email:'a@example.com',phone:'+919876543210',amount_inr:999};
+  for(const m of [bookingConfirmedMail(b),bookingReminderMail(b)]){
+    assert.match(m.text,/BigBets – Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016/);
+    assert.ok(m.text.includes(STUDIO_MAP));assert.ok(m.html.includes('Open in Google Maps'));
+  }
+  assert.match(STUDIO_MAP,/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
+});
