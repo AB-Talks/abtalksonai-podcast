@@ -47,7 +47,7 @@ img{display:block}
 .btn[aria-disabled=true]{opacity:.4;cursor:not-allowed}.btn[aria-disabled=true]::after{display:none}
 
 /* loader */
-#veil{position:fixed;inset:0;z-index:60;background:#070605;display:grid;place-items:center;transition:opacity 1s var(--ease),visibility 1s}
+#veil{position:fixed;inset:0;z-index:60;background:url(/studio/images/set1-wide.jpg) 50% 40%/cover #070605;display:grid;place-items:center;transition:opacity 1s var(--ease),visibility 1s}
 #veil span{font-family:"Permanent Marker",cursive;font-size:34px;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 body.ready #veil{opacity:0;visibility:hidden}
@@ -328,12 +328,11 @@ footer .legal a{color:var(--mute);display:inline-flex;align-items:center;min-hei
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 .lenis.lenis-stopped{overflow:clip}
-.welcome{margin:auto;width:min(660px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;background:var(--ink);color:var(--bg);border:0;border-radius:22px;text-align:center}
-.welcome::backdrop{background:rgba(15,13,12,.75);backdrop-filter:blur(6px)}
-.welcome .pics{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.welcome{margin:auto;width:min(660px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;background:var(--ink);color:var(--bg);border:0;border-radius:22px;text-align:center;box-shadow:0 0 40px 10px rgba(0,0,0,.85),0 30px 100px 30px rgba(0,0,0,.8)}
+.welcome::backdrop{background:rgba(15,13,12,.55);backdrop-filter:blur(6px)}
+.welcome .pics{display:grid}
 .welcome figure{position:relative;margin:0;height:clamp(120px,26vh,230px)}
 .welcome figure img{width:100%;height:100%;object-fit:cover;display:block}
-.welcome figcaption{position:absolute;inset:auto 0 0;padding:28px 14px 10px;text-align:left;font-weight:600;font-size:.875rem;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
 .welcome .body{padding:clamp(16px,3vh,28px) 36px clamp(14px,2.5vh,24px)}
 .welcome .tag{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 0 8px;font-size:var(--fs-label);font-weight:600;letter-spacing:.04em}
 .welcome .tag i{width:9px;height:9px;border-radius:50%;background:#3DDC68;animation:dotBlink 1.2s ease-in-out infinite}
@@ -346,6 +345,8 @@ html.lenis,html.lenis body{height:auto}
 .welcome .btn:hover,.welcome .btn:active{background:var(--bg);border-color:var(--bg);color:var(--ink)}
 .welcome .skip{margin-top:6px;min-height:40px;background:none;border:0;color:var(--bg);font:500 .875rem var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .welcome .x{position:absolute;z-index:1;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:rgba(15,13,12,.65);border:0;color:#fff;font-size:26px;cursor:pointer}
+/* popup text matches "Explore the studio first"; the heading and price keep their own styles */
+.welcome .body :is(p:not(.price),a,button,span){font:500 .875rem/1.6 var(--sans);letter-spacing:0}
 footer .addr{border:0;padding:0;margin:0}
 footer .addr summary{display:inline-flex;align-items:center;min-height:44px;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}
 footer .addr summary::-webkit-details-marker{display:none}
@@ -575,8 +576,7 @@ footer .addr a{color:inherit;text-decoration:underline}
 <dialog class="welcome" id="welcome" aria-labelledby="welcomeTitle" data-lenis-prevent>
   <button class="x" type="button" aria-label="Close">×</button>
   <div class="pics">
-    <figure><img src="/studio/images/set1-wide.jpg" alt=""><figcaption>Set One, the table</figcaption></figure>
-    <figure><img src="/studio/images/set2-lounge.jpg" alt=""><figcaption>Set Two, the lounge</figcaption></figure>
+    <figure><img src="/studio/images/set1-wide.jpg" alt=""></figure>
   </div>
   <div class="body">
     <p class="tag"><i aria-hidden="true"></i>ABTalks Studio</p>
@@ -767,7 +767,8 @@ d.querySelector(".x").onclick=d.querySelector(".skip").onclick=close;
 d.querySelector("a").addEventListener("click",close);
 d.addEventListener("cancel",()=>lenis?.start());
 d.addEventListener("click",e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
-setTimeout(()=>{if(!location.hash){d.showModal();lenis?.stop()}},800);}
+/* the popup comes first; the site is revealed when it closes. A reload shows it even with a #section in the address */
+if(!location.hash||performance.getEntriesByType("navigation")[0]?.type==="reload"){d.showModal();lenis?.stop()}}
 /* page-level scroll work */
 const railLinks=[...document.querySelectorAll("#rail a")],ksecs=[...document.querySelectorAll("[data-k]")],closeBg=$("closeBg"),inset=$("inset");
 function page(){
@@ -792,7 +793,9 @@ const schedule=()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{ticking
 if(lenis)lenis.on("scroll",page);else addEventListener("scroll",schedule,{passive:true});
 addEventListener("resize",schedule);
 /* start once the photograph is ready */
-function start(){if(document.body.classList.contains("ready"))return;document.body.classList.add("ready");page();setTimeout(()=>{curCh=-1;page()},RM?0:500)}
+function start(){if(document.body.classList.contains("ready"))return;
+  const w=$("welcome");if(w.open){w.addEventListener("close",start,{once:true});return}
+  document.body.classList.add("ready");page();setTimeout(()=>{curCh=-1;page()},RM?0:500)}
 {const im=$("mainShot");if(im.complete&&im.naturalWidth)start();else{im.addEventListener("load",start);im.addEventListener("error",start);setTimeout(start,3500)}}
 page();run();
 
