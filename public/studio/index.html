@@ -205,6 +205,13 @@ nav .btn{min-height:44px;padding:0 22px}
 /* packages */
 .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:64px}
 @media(max-width:760px){.head{grid-template-columns:1fr;gap:20px;margin-bottom:44px}}
+.offer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;margin:0 0 24px;padding:18px 24px;border:2px solid #FFD60A;background:rgba(255,214,10,.12);font-size:clamp(1rem,.95rem + .3vw,1.25rem);text-align:center}
+.offer[hidden]{display:none}
+.offer b{padding:3px 14px;border-radius:999px;background:#FFD60A;color:#0F0D0C;font-size:var(--fs-label);font-weight:600;box-shadow:0 0 14px rgba(255,214,10,.8);animation:offerPop 1.4s ease-in-out infinite}
+.offer b::before{content:"★ "}
+@keyframes offerPop{0%,100%{transform:scale(1);box-shadow:0 0 6px rgba(255,214,10,.6),0 0 0 0 rgba(255,214,10,.7)}50%{transform:scale(1.12);box-shadow:0 0 18px rgba(255,214,10,.95),0 0 0 8px rgba(255,214,10,0)}}
+.ch .offer{justify-content:flex-start;text-align:left;flex-wrap:nowrap;gap:12px;max-width:480px;margin:14px 0 0;padding:8px 14px 8px 12px;border-radius:12px;font-size:.875rem;line-height:1.45}
+.ch .offer b{flex:none}
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line)}
 .plan{padding:clamp(32px,4vw,56px);display:flex;flex-direction:column;gap:26px;position:relative;isolation:isolate}
 .plan::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .5s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(242,181,96,.1),transparent 60%)}
@@ -324,7 +331,7 @@ footer .legal a{color:var(--mute);display:inline-flex;align-items:center;min-hei
   .ch .spec{margin-bottom:16px}.ch .spec li{padding:6px 0}
   .ch .venue{margin-top:12px;line-height:1.5}
 }
-@media(min-width:821px) and (max-height:620px){.ch .facts{display:none}.ch .spec li{padding:3px 0;font-size:13px}}
+@media(min-width:821px) and (max-height:620px){.cue{display:none}.ch .facts{display:none}.ch .spec li{padding:3px 0;font-size:13px}}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 .lenis.lenis-stopped{overflow:clip}
@@ -347,6 +354,7 @@ html.lenis,html.lenis body{height:auto}
 .welcome .x{position:absolute;z-index:1;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:rgba(15,13,12,.65);border:0;color:#fff;font-size:26px;cursor:pointer}
 /* popup text matches "Explore the studio first"; the heading and price keep their own styles */
 .welcome .body :is(p:not(.price),a,button,span){font:500 .875rem/1.6 var(--sans);letter-spacing:0}
+.welcome .offer{margin:8px 0 6px;padding:10px 14px;gap:6px 10px;border-color:#F2B900;background:rgba(255,214,10,.28);border-radius:12px;color:var(--bg)}
 footer .addr{border:0;padding:0;margin:0}
 footer .addr summary{display:inline-flex;align-items:center;min-height:44px;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}
 footer .addr summary::-webkit-details-marker{display:none}
@@ -416,6 +424,7 @@ footer .addr a{color:inherit;text-decoration:underline}
       <div class="facts fx" style="--d:800">
         <div><b>9 AM to 10 PM</b>Every day</div><div><b>Two sets</b>Booked separately</div><div><b>Three cameras</b>Multi-angle</div>
       </div>
+      <p class="offer fx" style="--d:750" hidden><b>Offer</b><span></span></p>
       <p class="venue fx" style="--d:900"><i class="dot" aria-hidden="true"></i><span>Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad%2C+Uttar+Pradesh+201016" target="_blank" rel="noopener">Open in Google Maps ↗</a></span></p>
     </article>
     <article class="ch" data-c="1">
@@ -423,6 +432,7 @@ footer .addr a{color:inherit;text-decoration:underline}
       <h2 class="split">The room is lit <em>before</em> you arrive.</h2>
       <p class="lead fx" style="--d:350">Studio lights are set and the set is dressed. No stands to fight, no settings to guess. Walk in, sit down and start talking.</p>
       <div class="ctas fx" style="--d:500"><a class="btn solid" href="#book">Reserve a lit set <span class="ar">→</span></a><span class="pn"><b>₹999</b>per hour</span></div>
+      <p class="offer fx" style="--d:750" hidden><b>Offer</b><span></span></p>
       <p class="venue fx" style="--d:900"><i class="dot" aria-hidden="true"></i><span>Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad%2C+Uttar+Pradesh+201016" target="_blank" rel="noopener">Open in Google Maps ↗</a></span></p>
     </article>
     <article class="ch" data-c="2">
@@ -430,6 +440,7 @@ footer .addr a{color:inherit;text-decoration:underline}
       <h2 class="split">Three cameras. <em>Every</em> expression.</h2>
       <p class="lead fx" style="--d:350">A 3-camera professional setup on Sony A6100 bodies: one wide, one on the host, one on the guest. Keep scrolling to cut between them.</p>
       <div class="ctas fx" style="--d:500"><a class="btn solid" href="#book" data-pkg="record">Book a 3-camera session <span class="ar">→</span></a></div>
+      <p class="offer fx" style="--d:750" hidden><b>Offer</b><span></span></p>
       <p class="venue fx" style="--d:900"><i class="dot" aria-hidden="true"></i><span>Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad%2C+Uttar+Pradesh+201016" target="_blank" rel="noopener">Open in Google Maps ↗</a></span></p>
     </article>
     <article class="ch" data-c="3">
@@ -438,6 +449,7 @@ footer .addr a{color:inherit;text-decoration:underline}
       <p class="lead fx" style="--d:350">High quality Shure microphones run into a Blackmagic podcast mixer, so every word lands clean.</p>
       <ul class="spec fx" style="--d:450"><li><span>Cameras</span><b>3 × Sony A6100</b></li><li><span>Microphones</span><b>Shure</b></li><li><span>Mixer</span><b>Blackmagic</b></li><li><span>Lighting</span><b>Studio lights</b></li></ul>
       <div class="ctas fx" style="--d:550"><a class="btn solid" href="#book">Reserve your hour <span class="ar">→</span></a></div>
+      <p class="offer fx" style="--d:750" hidden><b>Offer</b><span></span></p>
       <p class="venue fx" style="--d:900"><i class="dot" aria-hidden="true"></i><span>Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad%2C+Uttar+Pradesh+201016" target="_blank" rel="noopener">Open in Google Maps ↗</a></span></p>
     </article>
     <article class="ch" data-c="4">
@@ -445,6 +457,7 @@ footer .addr a{color:inherit;text-decoration:underline}
       <h2 class="split">The light turns red. <em>Talk.</em></h2>
       <p class="lead fx" style="--d:350">One full hour of recording inside your studio time. Tea and coffee for host and guest come with Full Production.</p>
       <div class="ctas fx" style="--d:500"><a class="btn solid" href="#book" data-pkg="record">Go on air for ₹999 <span class="ar">→</span></a><span class="pn">1 hour studio, 1 hour recording</span></div>
+      <p class="offer fx" style="--d:750" hidden><b>Offer</b><span></span></p>
       <p class="venue fx" style="--d:900"><i class="dot" aria-hidden="true"></i><span>Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad%2C+Uttar+Pradesh+201016" target="_blank" rel="noopener">Open in Google Maps ↗</a></span></p>
     </article>
     <article class="ch" data-c="5">
@@ -452,6 +465,7 @@ footer .addr a{color:inherit;text-decoration:underline}
       <h2 class="split">Leave with a <em>finished</em> show.</h2>
       <p class="lead fx" style="--d:350">With Full Production, two hours in studio become a release: an edited episode, a thumbnail, three reels and a cinematic teaser.</p>
       <div class="ctas fx" style="--d:500"><a class="btn solid" href="#book" data-pkg="full">Get Full Production, ₹3,999 <span class="ar">→</span></a></div>
+      <p class="offer fx" style="--d:750" hidden><b>Offer</b><span></span></p>
       <p class="venue fx" style="--d:900"><i class="dot" aria-hidden="true"></i><span>Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Panchsheel+Wellington%2C+Crossings+Republik%2C+Ghaziabad%2C+Uttar+Pradesh+201016" target="_blank" rel="noopener">Open in Google Maps ↗</a></span></p>
     </article>
     <div class="hint" id="hint" aria-hidden="true">Move your cursor to light the room</div>
@@ -473,6 +487,7 @@ footer .addr a{color:inherit;text-decoration:underline}
     <div><div class="rule"></div><h2>Two ways to <em>record</em></h2></div>
     <p class="lead">Take the footage home yourself, or leave it with us and receive a finished episode, ready to publish.</p>
   </div>
+  <p class="offer" data-r hidden><b>Offer</b><span></span></p>
   <div class="plans" id="plans" data-r style="--d:120"></div>
 </div></section>
 
@@ -582,6 +597,7 @@ footer .addr a{color:inherit;text-decoration:underline}
     <p class="tag"><i aria-hidden="true"></i>ABTalks Studio</p>
     <p>Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016</p>
     <h2 id="welcomeTitle">Book the <em>studio</em></h2>
+    <p class="offer" hidden><b>Offer</b><span></span></p>
     <p class="price">From <b>₹999</b> per session</p>
     <p>Includes three cameras, Shure microphones and studio lights.<br>Open 9 AM to 10 PM, every day.</p>
     <a class="btn solid" href="#book">Book the studio <span aria-hidden="true">↗</span></a>
@@ -769,6 +785,11 @@ d.addEventListener("cancel",()=>lenis?.start());
 d.addEventListener("click",e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
 /* the popup comes first; the site is revealed when it closes. A reload shows it even with a #section in the address */
 if(!location.hash||performance.getEntriesByType("navigation")[0]?.type==="reload"){d.showModal();lenis?.stop()}}
+/* the offer is set in /admin; nothing shows unless it is switched on */
+fetch("/api/studio/offer",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(o=>{
+  if(!o?.enabled||!o.text)return;
+  document.querySelectorAll(".offer").forEach(el=>{el.querySelector("span").textContent=o.text;el.hidden=false});
+}).catch(()=>{});
 /* page-level scroll work */
 const railLinks=[...document.querySelectorAll("#rail a")],ksecs=[...document.querySelectorAll("[data-k]")],closeBg=$("closeBg"),inset=$("inset");
 function page(){

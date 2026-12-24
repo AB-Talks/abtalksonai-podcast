@@ -132,6 +132,12 @@ button.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
 .cal-day-nav{display:none}
 
 /* toast */
+.offer-form{display:grid;gap:14px;max-width:620px}
+.offer-form textarea{resize:vertical}
+.switch{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:600}
+.switch input{width:20px;min-height:20px;height:20px;accent-color:var(--gold)}
+.preview{border:1px solid var(--gold);background:var(--gold2);border-radius:var(--r);padding:14px 16px;text-align:center}
+.preview.off{border:1px dashed var(--line2);background:none;color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#0f0d0c;padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;transition:opacity .2s,transform .2s;z-index:50;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:var(--bad)}
@@ -174,6 +180,7 @@ button.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
       <button role="tab" data-tab="g" type="button">Guest suggestions <b id="cntG">0</b></button>
       <button role="tab" data-tab="j" type="button">Join Us <b id="cntJ">0</b></button>
       <button role="tab" data-tab="c" type="button">Campus <b id="cntC">0</b></button>
+      <button role="tab" data-tab="f" type="button">Offer</button>
     </nav>
   </div></div>
 
@@ -280,6 +287,18 @@ button.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
       <p class="count" id="cCount"></p>
       <div class="list" id="cList"></div>
     </section>
+
+    <!-- Studio page offer -->
+    <section data-panel="f" hidden>
+      <div class="head"><div><h1>Offer</h1><p>Shown on the Studio page, in the popup and above the packages.</p></div><a class="btn sm" href="/studio/index.html#packages" target="_blank" rel="noopener">View on website ↗</a></div>
+      <form class="panel offer-form" id="fForm">
+        <label class="switch"><input type="checkbox" id="fOn"> Show the offer on the website</label>
+        <label><span class="k">Offer text</span><textarea id="fText" rows="3" maxlength="160" placeholder="Your first podcast recording is completely free for 1 hour."></textarea></label>
+        <p class="preview" id="fPreview"></p>
+        <div><button class="btn solid" id="fSave" type="submit" disabled>Save offer</button></div>
+        <p class="msg" id="fMsg" role="status"></p>
+      </form>
+    </section>
   </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -349,7 +368,7 @@ $("back").onclick=()=>{$("codeForm").hidden=true;$("emailForm").hidden=false;msg
 $("logout").onclick=async()=>{await fetch("/api/admin/session",{method:"DELETE"});showLogin()};
 
 /* ---------- tabs ---------- */
-const TABS=["o","r","b","k","g","j","c"];
+const TABS=["o","r","b","k","g","j","c","f"];
 function tab(which){
   if(!TABS.includes(which))which="o";
   document.querySelectorAll(".tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===which));
@@ -599,13 +618,33 @@ $("gCsv").onclick=()=>csv("guest-suggestions",[["Received",g=>stamp(g.created_at
 $("jCsv").onclick=()=>csv("join-us",[["Received",r=>stamp(r.created_at)],["Name",r=>r.name],["LinkedIn",r=>r.linkedin],["Phone",r=>(r.dial+r.phone).replace(/[^+\d]/g,"")],["Location",r=>r.location],["Available dates",r=>(r.dates||[]).join(" ")],["Mode",r=>r.mode],["Status",r=>r.status],["Team note",r=>r.admin_note]],visibleJoins());
 $("cCsv").onclick=()=>csv("campus-enquiries",[["Received",r=>stamp(r.created_at)],["Institute",r=>r.institute],["Name",r=>r.name],["Phone",r=>(r.dial+r.phone).replace(/[^+\d]/g,"")],["Preferred date",r=>r.preferred_date],["Mode",r=>r.mode],["Status",r=>r.status],["Team note",r=>r.admin_note]],visibleCampus());
 
+/* ---------- Studio page offer ---------- */
+const offerMsg=(t,err)=>{$("fMsg").textContent=t;$("fMsg").classList.toggle("err",!!err)};
+function drawOffer(){
+  const on=$("fOn").checked,text=$("fText").value.trim();
+  $("fPreview").classList.toggle("off",!on);
+  $("fPreview").textContent=on?(text||"Write the offer text above."):"The offer is off. Visitors do not see it.";
+}
+async function loadOffer(){
+  $("fSave").disabled=true;
+  try{const d=await api("/api/admin/offer");$("fOn").checked=d.offer.enabled;$("fText").value=d.offer.text;offerMsg("");$("fSave").disabled=false;drawOffer()}
+  catch(err){offerMsg(err.message,true)}
+}
+$("fOn").onchange=$("fText").oninput=()=>{offerMsg("Not saved yet.");drawOffer()};
+$("fForm").onsubmit=async e=>{
+  e.preventDefault();$("fSave").disabled=true;offerMsg("Saving…");
+  try{const d=await api("/api/admin/offer",{method:"PATCH",body:JSON.stringify({enabled:$("fOn").checked,text:$("fText").value})});
+    $("fText").value=d.offer.text;drawOffer();offerMsg(d.offer.enabled?"Saved. The offer is on.":"Saved. The offer is off.");toast("Saved");
+  }catch(err){offerMsg(err.message,true)}finally{$("fSave").disabled=false}
+};
+
 /* ---------- start ---------- */
 function start(who){
   email=who;$("whoEmail").textContent=who;$("login").hidden=true;$("app").hidden=false;
   $("hello").textContent="Good "+(istHour(Date.now())<12?"morning":istHour(Date.now())<17?"afternoon":"evening");
   let t="o";try{t=localStorage.getItem("abtAdminTab")||"o"}catch{}
   if(!TABS.includes(t))t="o";
-  tab(t);loadRequests();loadBookings();loadGuests();loadJoin();loadCampus();
+  tab(t);loadRequests();loadBookings();loadGuests();loadJoin();loadCampus();loadOffer();
 }
 fetch("/api/admin/session",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>d?start(d.email):showLogin()).catch(showLogin);
 }
