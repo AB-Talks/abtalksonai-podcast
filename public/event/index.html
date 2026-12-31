@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ABTalks' own event page. Registration happens on beyond.bigbets.ai, a separate project: this page only links there.
+/* ABTalks' own event page. The form posts to /api/event/register, which checks every field again (src/event-rules.js).
    Colours and type follow src/theme-light.css and src/typography.css. */
 :root{color-scheme:light;--ink:#1D1D1F;--body:#424245;--mute:#626267;--line:#D2D2D7;--gold:#C18D2D;--goldlt:#E8D4A9;--goldtx:#8A621B;--dark:#171512;--dtext:#F8F5EF;--soft:#F5F5F7}
 *{box-sizing:border-box;min-width:0}
@@ -70,15 +70,34 @@ h1{font-size:clamp(38px,5.2vw,64px);line-height:1.04;font-weight:700}
 .guests span{display:block;color:var(--mute);font-size:15px;line-height:1.45}
 .guests .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .join{background:var(--goldlt)}
-.join .w{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between}
-.join p{margin-top:10px;max-width:56ch}
-.join .btn{background:var(--ink);color:#fff}.join .btn:hover{background:#3A3A3D}
+.join .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px clamp(28px,5vw,72px);align-items:start}
+.join .lead p{margin-top:12px;max-width:44ch}
+.box{background:#fff;border-radius:16px;padding:clamp(20px,3vw,36px)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}
+.f{display:grid;gap:6px;align-content:start}.f.full{grid-column:1/-1}
+.f label,.f .lab{font-weight:600;font-size:15px}
+.f small{font-weight:400;color:var(--mute);font-size:14px}
+.f input,.f select{width:100%;min-height:48px;padding:0 14px;font:400 16px Inter,Arial,sans-serif;color:var(--ink);background:#fff;border:1px solid #86868B;border-radius:10px}
+.f [aria-invalid=true]{border:2px solid #B3261E}
+.err{color:#B3261E;font-size:14px;line-height:1.4}.err:empty{display:none}
+.tel{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px}
+.trap{position:absolute;left:-9999px}
+.box .btn{border:0;font:600 16px Inter,Arial,sans-serif;cursor:pointer;background:var(--ink);color:#fff}
+.box .btn:hover{background:#3A3A3D}.box .btn:disabled{opacity:.6;cursor:default}
+.send{display:grid;gap:12px;margin-top:22px;justify-items:start}
+.note{font-size:14px;color:var(--mute)}
+.done h3{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin-bottom:10px}
+.done h3:focus{outline:0}
+.done p{max-width:52ch;overflow-wrap:anywhere}
+.done .acts{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:18px}
+.done .acts a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
+[hidden]{display:none!important}
 footer{padding-block:28px;font-size:14px;color:var(--mute)}
 footer .w{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between}
 footer nav{display:flex;flex-wrap:wrap;gap:0 20px}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:900px){.top nav{display:none}.top .btn{margin-left:auto}.topics{grid-template-columns:repeat(2,minmax(0,1fr))}.guests{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:680px){.hero .w{grid-template-columns:minmax(0,1fr)}.wall img:nth-child(n+7){display:none}.topics{grid-template-columns:minmax(0,1fr)}.guests{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.hero .btn,.join .btn{width:100%}}
+@media(max-width:680px){.hero .w{grid-template-columns:minmax(0,1fr)}.wall img:nth-child(n+7){display:none}.topics{grid-template-columns:minmax(0,1fr)}.guests{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.hero .btn,.box .btn{width:100%}.join .w,.fields{grid-template-columns:minmax(0,1fr)}.send{justify-items:stretch}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -86,7 +105,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 <header class="top"><div class="w">
   <a class="logo" href="/" aria-label="ABTalksOnAI home"><img src="/assets/abtalksonai-logo.png" alt=""></a>
   <nav aria-label="Main navigation"><a href="/">Home</a><a href="/conversations">Conversations</a><a href="/meet-anil">Meet Anil</a><a href="/campus">Campus</a><a href="/event" aria-current="page">Event</a></nav>
-  <a class="btn" href="https://beyond.bigbets.ai/#register">Register</a>
+  <a class="btn" href="#register">Register</a>
 </div></header>
 <main>
 <section class="hero"><div class="w">
@@ -95,7 +114,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
     <p class="sub">Experts share their views on artificial intelligence, then answer your questions. Two hours, live online.</p>
     <!-- The start and end time are set here only. Change the text and both datetime values together. -->
     <div class="when"><b>Saturday, 30 January 2027</b><b><time id="from" datetime="2027-01-30T19:30:00+05:30">7:30 pm</time> to <time id="to" datetime="2027-01-30T21:30:00+05:30">9:30 pm</time> IST</b><span id="local" hidden></span><span>Virtual, on Zoom</span></div>
-    <a class="btn" href="https://beyond.bigbets.ai/#register">Register for the roundtable</a>
+    <a class="btn" href="#register">Register for the roundtable</a>
   </div>
   <div class="wall" aria-hidden="true">
       <img src="/event/guests/sovit-garg.webp" alt="" width="560" height="560">
@@ -137,9 +156,27 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
     <li><a href="https://www.linkedin.com/in/staceynovak/" target="_blank" rel="noopener noreferrer"><img src="/event/guests/stacey-novak.webp" alt="" width="560" height="560" loading="lazy" decoding="async"><b>Stacey Novak</b><span>Senior Operation Leader</span><span>Microsoft</span><span class="sr"> on LinkedIn, opens in a new tab</span></a></li>
   </ul>
 </div></section>
-<section class="band join"><div class="w">
-  <div><h2>Bring your question</h2><p>Register on the event site, then ask through the Zoom chat during the live Q&amp;A.</p></div>
-  <a class="btn" href="https://beyond.bigbets.ai/#register">Register for the roundtable</a>
+<section class="band join" id="register"><div class="w">
+  <div class="lead"><h2>Register for the roundtable</h2><p>We’ll email your confirmation now and the Zoom link before the event. Bring a question: you can ask it in the Zoom chat during the live Q&amp;A.</p></div>
+  <div class="box">
+    <form id="form" novalidate>
+      <div class="fields">
+        <div class="f full"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" maxlength="100" required aria-describedby="e-name"><span class="err" id="e-name"></span></div>
+        <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" required aria-describedby="e-email"><span class="err" id="e-email"></span></div>
+        <div class="f"><label for="phone">Mobile number</label><div class="tel"><input id="dial" name="dial" type="tel" inputmode="tel" autocomplete="tel-country-code" value="+91" maxlength="5" required aria-label="Country code" aria-describedby="e-phone"><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" required aria-describedby="e-phone"></div><span class="err" id="e-phone"></span></div>
+        <div class="f full"><label for="category">You are a</label><select id="category" name="category" required aria-describedby="e-category"><option value="">Choose one</option><option>Student</option><option>IT professional</option><option>Technology leader</option><option>Founder</option><option>Startup</option><option>Investor</option></select><span class="err" id="e-category"></span></div>
+        <div class="f"><label for="organization">Company or college <small>(optional)</small></label><input id="organization" name="organization" autocomplete="organization" maxlength="120" aria-describedby="e-organization"><span class="err" id="e-organization"></span></div>
+        <div class="f"><label for="designation">Role <small>(optional)</small></label><input id="designation" name="designation" autocomplete="organization-title" maxlength="120" aria-describedby="e-designation"><span class="err" id="e-designation"></span></div>
+        <div class="f full"><label for="country">Country <small>(optional)</small></label><input id="country" name="country" autocomplete="country-name" maxlength="120" aria-describedby="e-country"><span class="err" id="e-country"></span></div>
+      </div>
+      <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="send"><button class="btn" id="submit" type="submit">Register</button><p class="err" id="formError" role="alert"></p>
+        <p class="note">We use these details to run this event and email you about it. <a href="/privacy">Privacy policy</a></p></div>
+    </form>
+    <div class="done" id="done" hidden><h3 id="doneTitle" tabindex="-1">You’re registered</h3><p>We’re sending a confirmation to <b id="doneEmail"></b>. The Zoom link will come to the same address before the event. If you see nothing in a few minutes, check your spam folder or write to <a href="mailto:team@abtalks.in">team@abtalks.in</a>.</p>
+      <div class="acts"><a id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a><a href="/event/roundtable.ics" download>Download for Apple or Outlook</a></div></div>
+    <div class="done" id="closed" hidden><h3>Registration is closed</h3><p>Questions? Write to <a href="mailto:team@abtalks.in">team@abtalks.in</a>.</p></div>
+  </div>
 </div></section>
 </main>
 <footer><div class="w">
@@ -155,6 +192,38 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
     o.textContent=f.toLocaleString([],{weekday:'short',day:'numeric',month:'short',...h})+' to '+t.toLocaleTimeString([],{...h,timeZoneName:'short'})+' your time';
     o.hidden=false;
   }
+
+  /* registration */
+  const $=i=>document.getElementById(i),form=$('form'),fields=['name','email','phone','category','organization','designation','country'];
+  const inputs=k=>k==='phone'?[$('dial'),$('phone')]:[$(k)];
+  const mark=(k,t)=>{$('e-'+k).textContent=t||'';inputs(k).forEach(i=>t?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid'))};
+  const utc=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,'');
+  $('gcal').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'AI Leaders’ Roundtable Discussion',dates:utc(f)+'/'+utc(t),details:'Online, on Zoom. We email the link to everyone who registered. https://www.abtalks.in/event',location:'Zoom'});
+  /* phone boxes take digits, spaces and one leading + (the number box: no +, the code has its own box) */
+  $('dial').addEventListener('input',e=>{const v='+'+e.target.value.replace(/\D/g,'').slice(0,4);if(v!==e.target.value)e.target.value=v});
+  $('phone').addEventListener('input',e=>{let v=e.target.value.trimStart();const c=$('dial').value;if(c.length>1&&v.startsWith(c))v=v.slice(c.length).trimStart();/* a pasted full number */v=v.replace(/[^\d ]/g,'');if(v!==e.target.value)e.target.value=v});
+  fields.forEach(k=>inputs(k).forEach(i=>i.addEventListener('input',()=>mark(k,''))));
+  const showClosed=()=>{form.hidden=true;$('closed').hidden=false;document.querySelectorAll('a[href="#register"]').forEach(a=>a.hidden=true)};
+  fetch('/api/event/register').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.open===false)showClosed()}).catch(()=>{});
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();const b=$('submit');if(b.disabled)return;
+    const data=Object.fromEntries(new FormData(form)),missing={};
+    if(!data.name.trim())missing.name='Enter your full name.';
+    if(!data.email.trim()||!$('email').checkValidity())missing.email='Enter a valid email address.';
+    if(!data.phone.trim())missing.phone='Enter your mobile number.';
+    if(!data.category)missing.category='Choose the option that fits you best.';
+    const show=errs=>{fields.forEach(k=>mark(k,errs[k]));const k=fields.find(k=>errs[k]);if(k)inputs(k).at(-1).focus();return !!k};
+    $('formError').textContent='';if(show(missing))return;
+    b.disabled=true;b.textContent='Registering…';
+    try{
+      const res=await fetch('/api/event/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000)});
+      const d=await res.json().catch(()=>({}));
+      if(res.ok&&d.ok){$('doneEmail').textContent=data.email.trim();form.hidden=true;$('done').hidden=false;$('doneTitle').focus({preventScroll:true});$('register').scrollIntoView();return}
+      if(d.closed)return showClosed();
+      if(!show(d.errors||{}))$('formError').textContent=(d.error||'We could not save your registration.')+' Please try again, or write to team@abtalks.in.';
+    }catch{$('formError').textContent='We could not reach the site. Check your connection and press Register again.'}
+    finally{b.disabled=false;b.textContent='Register'}
+  });
 }
 </script>
 </body>

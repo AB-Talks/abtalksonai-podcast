@@ -8,7 +8,7 @@ export const routes=[
  {path:'/meet-anil',label:'Meet Anil'},
  {path:'/campus',label:'Campus'},
 ] as const;
-/** ABTalks' own event page (public/event). Registration is on beyond.bigbets.ai, a separate project that the page links to. */
+/** The event page with its registration form (public/event), a static page outside this app. */
 export const eventSite='/event';
 export type RoutePath=typeof routes[number]['path']|'/editorial';
 

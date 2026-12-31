@@ -57,6 +57,12 @@ Environment variables (Vercel): `DATABASE_URL`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY
 
 Webhook: Razorpay Dashboard → Webhooks → `https://www.abtalks.in/api/razorpay/webhook`, events `payment.captured`, `order.paid`, `refund.processed`.
 
+### Event registration
+
+`/event` (`public/event/index.html`) takes registrations itself: the form posts to `/api/event/register` and rows are saved in `event_registrations`, one per email address. The event's name, times and form rules are in `src/event-rules.js`; the page and `roundtable.ics` repeat the times, and `tests/event.test.ts` fails if they differ.
+
+People get a confirmation at once, a reminder at 6 PM India time the day before, and the Zoom link at 6 PM on the day. The team saves the Zoom link, opens or closes registration and downloads the list in `/admin`, under Event. If the link is missing the day before or on the day, the team is emailed. `/event/admin` goes to `/admin`.
+
 ### Admin and automatic emails
 
 While `STUDIO_PAYMENTS` is not `on`, the Studio page takes booking requests instead of payment: the customer gets a "we will reach out" email, the team gets an alert, and requests appear in the admin. Set `STUDIO_PAYMENTS=on` in Vercel (and redeploy) once Razorpay approves abtalks.in.

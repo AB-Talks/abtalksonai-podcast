@@ -5,7 +5,7 @@
   "redirects": [
     {
       "source": "/event/admin",
-      "destination": "https://beyond.bigbets.ai/admin",
+      "destination": "/admin",
       "permanent": false
     }
   ],
@@ -74,6 +74,12 @@
   "functions": {
     "api/episodes.ts": {
       "maxDuration": 30
+    },
+    "api/cron/daily.ts": {
+      "maxDuration": 300
+    },
+    "api/admin/event.ts": {
+      "maxDuration": 300
     }
   },
   "crons": [

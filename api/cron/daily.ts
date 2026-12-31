@@ -1,7 +1,8 @@
 // GET /api/cron/daily, run by Vercel Cron at 6 PM India time (vercel.json):
-// reminders for tomorrow's sessions, and any booking, guest, campus or Join Us email that failed earlier.
+// reminders for tomorrow's sessions, the event's reminder and join link, and any booking, guest, campus or Join Us email that failed earlier.
 import {db,json,indiaDate} from '../../server/studio.js';
-import {notifyBookingPaid,notifyBookingReminder,notifyCampus,notifyGuest,notifyJoin,notifyStudioRequest} from '../../server/notify.js';
+import {dailyEvent,notifyBookingPaid,notifyBookingReminder,notifyCampus,notifyGuest,notifyJoin,notifyStudioRequest} from '../../server/notify.js';
+import {EVENT} from '../../src/event-rules.js';
 
 export async function GET(request:Request){
   const secret=process.env.CRON_SECRET;
@@ -34,5 +35,9 @@ export async function GET(request:Request){
     and created_at > now() - interval '3 days'`;
   for(const r of requests){await notifyStudioRequest(sql,r);done.requests++}
 
-  return json({ok:true,...done});
+  // Last, and on its own: a problem here must not stop the Studio reminders above.
+  let event:any=null;
+  try{event=await dailyEvent(sql,indiaDate(),indiaDate(tomorrow),indiaDate(new Date(EVENT.starts_at)))}catch(e){console.error('event emails failed',e)}
+
+  return json({ok:true,...done,event});
 }
