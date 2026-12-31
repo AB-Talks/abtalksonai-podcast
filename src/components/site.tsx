@@ -2,7 +2,7 @@ import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 
 import {ArrowUp,ArrowUpRight,Check,Copy,Instagram,Linkedin,Menu,Play,Podcast,X,House,Clapperboard,Users,Ellipsis,Youtube} from 'lucide-react';
 import {LearningOutcomes} from './learning-outcomes';
 import {VelocityTabs} from './vendor/velocity-tabs';
-import {Link,routes,usePath} from '../router';
+import {Link,eventSite,routes,usePath} from '../router';
 import {coverSrc,portraitSrc,type Episode} from '../episodes';
 
 export const youtube='https://www.youtube.com/@ABTalksOnAI';
@@ -49,7 +49,7 @@ export function SiteHeader(){
  const[focused,setFocused]=useState(false);
  return <header className={`site-nav${hidden&&!focused?' is-hidden':''}`} onFocus={e=>setFocused(e.target.matches(':focus-visible'))} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}><div className="nav-inner">
   <Link to="/" className="nav-brand" aria-label="ABTalksOnAI home"><Wordmark/></Link>
-  <nav className={open?'open':''} aria-label="Main navigation">{routes.map(r=><Link key={r.path} to={r.path} aria-current={path===r.path?'page':undefined}>{r.label}</Link>)}</nav>
+  <nav className={open?'open':''} aria-label="Main navigation">{routes.map(r=><Link key={r.path} to={r.path} aria-current={path===r.path?'page':undefined}>{r.label}</Link>)}<a href={eventSite}>Event</a></nav>
   <button className="menu-button icon-button" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X size={20}/>:<Menu size={20}/>}</button>
  </div></header>;
 }
@@ -67,7 +67,7 @@ export function MobileNavigation(){
   </nav>
   <dialog ref={more} id="mobile-more-pages" className="mobile-more-pages" aria-labelledby="mobile-more-title" onClose={()=>setOpen(false)} onClick={e=>{if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)more.current?.close()}}}>
    <div className="mobile-more-heading"><h2 id="mobile-more-title">Explore ABTalksOnAI</h2><button type="button" className="icon-button" aria-label="Close more pages" onClick={()=>more.current?.close()}><X size={18}/></button></div>
-   <nav aria-label="More pages">{extraRoutes.map(r=><Link key={r.path} to={r.path} aria-current={path===r.path?'page':undefined} onClick={()=>more.current?.close()}>{r.label}<ArrowUpRight size={17} aria-hidden="true"/></Link>)}</nav>
+   <nav aria-label="More pages">{extraRoutes.map(r=><Link key={r.path} to={r.path} aria-current={path===r.path?'page':undefined} onClick={()=>more.current?.close()}>{r.label}<ArrowUpRight size={17} aria-hidden="true"/></Link>)}<a href={eventSite}>Event<ArrowUpRight size={17} aria-hidden="true"/></a></nav>
   </dialog>
  </>;
 }
