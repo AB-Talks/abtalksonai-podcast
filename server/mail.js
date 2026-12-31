@@ -1,7 +1,8 @@
 // Email through ABT-Mailer, the team's SES sender (github.com/manuVrtti/ABT-mailer).
 // Contract: POST {ABT_MAILER_URL}/api/emails/transactional with our own subject, html and text,
 // signed HMAC-SHA256 over `${timestamp}.${body}`. ABT-Mailer never sends the same eventId twice.
-import {createHmac} from 'node:crypto';
+import {createHash,createHmac} from 'node:crypto';
+import {EVENT} from '../src/event-rules.js';
 
 export const STUDIO_ADDRESS='BigBets – Podcast Studio, Panchsheel Wellington, Crossings Republik, Ghaziabad, Uttar Pradesh 201016';
 export const STUDIO_AREA='Crossings Republik, Ghaziabad';
@@ -62,16 +63,16 @@ export function whenText(b){
   return `${day}, ${t(b.starts_at)} to ${t(b.ends_at)}`;
 }
 
-function layout(title,inner){
+function layout(title,inner,{label='Studio',foot=`ABTalks Studio, ${STUDIO_AREA}`}={}){
   return `<!doctype html><html><body style="margin:0;background:#f4efe7;font-family:Arial,Helvetica,sans-serif;color:#1d1915">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4efe7;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e6dccb">
-<tr><td style="background:#191513;padding:20px 28px;color:#efe8dc;font-size:18px;font-weight:bold;letter-spacing:.04em">AB TALKS <span style="color:#cdb68e;font-weight:normal;font-style:italic">Studio</span></td></tr>
+<tr><td style="background:#191513;padding:20px 28px;color:#efe8dc;font-size:18px;font-weight:bold;letter-spacing:.04em">AB TALKS <span style="color:#cdb68e;font-weight:normal;font-style:italic">${esc(label)}</span></td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 16px;font-size:22px;color:#191513">${esc(title)}</h1>
 ${inner}
 </td></tr>
-<tr><td style="padding:16px 28px;border-top:1px solid #eee5d6;font-size:12px;color:#7a7065">ABTalks Studio, ${esc(STUDIO_AREA)} · Questions: <a href="mailto:${TEAM_REPLY_TO}" style="color:#8a6d3b">${TEAM_REPLY_TO}</a></td></tr>
+<tr><td style="padding:16px 28px;border-top:1px solid #eee5d6;font-size:12px;color:#7a7065">${esc(foot)} · Questions: <a href="mailto:${TEAM_REPLY_TO}" style="color:#8a6d3b">${TEAM_REPLY_TO}</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 const p=t=>`<p style="margin:0 0 14px;font-size:15px;line-height:1.6">${t}</p>`;
@@ -203,6 +204,65 @@ export function teamJoinMail(j,to){
     html:layout('New Join Us request',html+
       p('All requests: <a href="https://www.abtalks.in/admin" style="color:#8a6d3b">abtalks.in/admin</a>')),
     text:`New Join Us request\n\n${textRows(pairs)}\n\nAll requests: https://www.abtalks.in/admin`
+  };
+}
+
+/* ---------- event registrations (/event) ---------- */
+
+const EVENT_LOOK={label:'Events',foot:'ABTalksOnAI'};
+const utcStamp=d=>new Date(d).toISOString().replace(/[-:]|\.\d{3}/g,'');
+export const eventCalendarUrl=()=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:EVENT.name,
+  dates:`${utcStamp(EVENT.starts_at)}/${utcStamp(EVENT.ends_at)}`,details:`Online, on Zoom. We email the link to everyone who registered. ${EVENT.page}`,location:'Zoom'});
+const eventPairs=()=>[['Event',EVENT.name],['When',`${whenText(EVENT)} IST`],['Where','Online, on Zoom']];
+const joinHtml=url=>`<p style="margin:0 0 18px"><a href="${esc(url)}" style="display:inline-block;background:#191513;color:#ffffff;padding:13px 22px;border-radius:999px;font-size:15px;font-weight:bold;text-decoration:none">Join on Zoom</a></p>`+
+  p(`Or open this link: <a href="${esc(url)}" style="color:#8a6d3b;word-break:break-all">${esc(url)}</a>`);
+const linkLater='We will email you the Zoom link before the event.';
+const askText='Bring a question: you can ask it in the Zoom chat during the live Q&A.';
+const helpHtml=p(`Cannot make it, or need help? Reply to this email or write to <a href="mailto:${TEAM_REPLY_TO}">${TEAM_REPLY_TO}</a>.`);
+
+export function eventConfirmedMail(r,joinUrl){
+  const first=String(r.name).split(' ')[0];
+  return {
+    kind:'event.registered',id:`event-registered-${r.id}`,to:r.email,essential:true,
+    subject:`You're registered: ${EVENT.name}`,
+    html:layout("You're registered",p(`Hi ${esc(first)}, your place is saved. Here are the details:`)+rows(eventPairs())+
+      (joinUrl?joinHtml(joinUrl):p(`<b>${linkLater}</b>`))+
+      p(`<a href="${esc(eventCalendarUrl())}" style="color:#8a6d3b">Add it to Google Calendar</a>`)+p(esc(askText))+helpHtml,EVENT_LOOK),
+    text:`Hi ${first}, your place is saved.\n\n${textRows(eventPairs())}\n\n${joinUrl?`Join on Zoom: ${joinUrl}`:linkLater}\n\nAdd it to Google Calendar: ${eventCalendarUrl()}\n\n${askText}\n\nQuestions: ${TEAM_REPLY_TO}`
+  };
+}
+
+export function eventReminderMail(r,joinUrl){
+  const first=String(r.name).split(' ')[0];
+  return {
+    kind:'event.reminder',id:`event-reminder-${r.id}`,to:r.email,
+    subject:`Tomorrow: ${EVENT.name}`,
+    html:layout('See you tomorrow',p(`Hi ${esc(first)}, the roundtable you registered for is tomorrow.`)+rows(eventPairs())+
+      (joinUrl?joinHtml(joinUrl):p(`<b>${linkLater}</b>`))+p(esc(askText))+helpHtml,EVENT_LOOK),
+    text:`Hi ${first}, the roundtable you registered for is tomorrow.\n\n${textRows(eventPairs())}\n\n${joinUrl?`Join on Zoom: ${joinUrl}`:linkLater}\n\n${askText}\n\nQuestions: ${TEAM_REPLY_TO}`
+  };
+}
+
+/** Sent on the day. The id holds a mark of the link, so a corrected link is a new email and not a repeat. */
+export function eventJoinMail(r,joinUrl){
+  const first=String(r.name).split(' ')[0];
+  const mark=createHash('sha256').update(joinUrl).digest('hex').slice(0,10);
+  return {
+    kind:'event.join',id:`event-join-${r.id}-${mark}`,to:r.email,essential:true,
+    subject:`Your Zoom link for today: ${EVENT.name}`,
+    html:layout('Your Zoom link',p(`Hi ${esc(first)}, the roundtable is today. Use this link to join:`)+joinHtml(joinUrl)+rows(eventPairs())+p(esc(askText))+helpHtml,EVENT_LOOK),
+    text:`Hi ${first}, the roundtable is today.\n\nJoin on Zoom: ${joinUrl}\n\n${textRows(eventPairs())}\n\n${askText}\n\nQuestions: ${TEAM_REPLY_TO}`
+  };
+}
+
+/** Tells the team that people are waiting for a link nobody has saved. */
+export function teamLinkMissingMail(count,day,to){
+  const t=`${count} people have registered for the ${EVENT.name} (${whenText(EVENT)} IST), and the Zoom link is not saved yet. Add it in the admin, under Event, so it can be emailed to them.`;
+  return {
+    kind:'event.team_link_missing',id:`event-link-missing-${EVENT.id}-${day}-${to}`,to,essential:true,
+    subject:`Action needed: add the Zoom link for ${EVENT.name}`,
+    html:layout('The Zoom link is missing',p(esc(t))+p('<a href="https://www.abtalks.in/admin" style="color:#8a6d3b">Open the admin</a>'),EVENT_LOOK),
+    text:`${t}\n\nhttps://www.abtalks.in/admin`
   };
 }
 

@@ -1,14 +1,16 @@
 // Sends each automatic email once. A *_sent_at column is claimed before sending and released if
 // sending fails, so the next webhook, verify call or daily job tries again. ABT-Mailer also drops repeats.
 import {waitUntil} from '@vercel/functions';
-import {sendMail,mailReady,teamEmails,bookingConfirmedMail,teamBookingMail,bookingReminderMail,guestThanksMail,teamGuestMail,teamCampusMail,teamJoinMail,studioRequestMail,teamStudioRequestMail} from './mail.js';
+import {sendMail,mailReady,teamEmails,bookingConfirmedMail,teamBookingMail,bookingReminderMail,guestThanksMail,teamGuestMail,teamCampusMail,teamJoinMail,studioRequestMail,teamStudioRequestMail,eventConfirmedMail,eventReminderMail,eventJoinMail,teamLinkMissingMail} from './mail.js';
+import {EVENT} from '../src/event-rules.js';
 
 const COLUMNS={
   studio_bookings:['confirmation_sent_at','team_alert_sent_at','reminder_sent_at'],
   guest_suggestions:['thanks_sent_at','team_alert_sent_at'],
   campus_enquiries:['team_alert_sent_at'],
   join_requests:['team_alert_sent_at'],
-  studio_requests:['thanks_sent_at','team_alert_sent_at']
+  studio_requests:['thanks_sent_at','team_alert_sent_at'],
+  event_registrations:['confirmation_sent_at','reminder_sent_at','join_sent_at']
 };
 
 async function sendOnce(sql,table,column,id,mails){
@@ -53,6 +55,42 @@ export async function notifyJoin(sql,j){
 export async function notifyStudioRequest(sql,r){
   await sendOnce(sql,'studio_requests','thanks_sent_at',r.id,[studioRequestMail(r)]);
   await sendOnce(sql,'studio_requests','team_alert_sent_at',r.id,teamEmails().map(to=>teamStudioRequestMail(r,to)));
+}
+
+/** An event registration: the confirmation, with the Zoom link when it is already saved. No team alert; the admin lists them. */
+export async function notifyRegistration(sql,r,joinUrl){
+  return sendOnce(sql,'event_registrations','confirmation_sent_at',r.id,[eventConfirmedMail(r,joinUrl)]);
+}
+
+/** Sends one email per row, ten at a time, and stops before the function's time runs out. */
+async function sendMany(sql,rows,column,mail){
+  const until=Date.now()+200_000;let sent=0,i=0;
+  for(;i<rows.length&&Date.now()<until;i+=10)
+    sent+=(await Promise.all(rows.slice(i,i+10).map(r=>sendOnce(sql,'event_registrations',column,r.id,[mail(r)])))).filter(Boolean).length;
+  return {sent,left:rows.length-sent};
+}
+const waiting=(sql,column)=>sql.query(`select * from event_registrations where event=$1 and status='registered' and ${column} is null order by created_at`,[EVENT.id]);
+
+/** On the day: the join link to everyone registered who has not had it. */
+export async function sendJoinLinks(sql,joinUrl){
+  return sendMany(sql,await waiting(sql,'join_sent_at'),'join_sent_at',r=>eventJoinMail(r,joinUrl));
+}
+
+/** The daily job's part: failed confirmations, the reminder the day before, and the link on the day (6 PM India time). */
+export async function dailyEvent(sql,today,tomorrow,eventDay){
+  const done={confirmations:0,reminders:0,links:0};
+  if(today>eventDay)return done;
+  const [s]=await sql`select join_url from event_settings where event=${EVENT.id}`;
+  const link=s?.join_url||null;
+  done.confirmations=(await sendMany(sql,await waiting(sql,'confirmation_sent_at'),'confirmation_sent_at',r=>eventConfirmedMail(r,link))).sent;
+  if(today!==eventDay&&tomorrow!==eventDay)return done;
+  if(!link){
+    const [{n}]=await sql`select count(*)::int n from event_registrations where event=${EVENT.id} and status='registered'`;
+    if(n)await Promise.all(teamEmails().map(to=>sendMail(teamLinkMissingMail(n,today,to))));
+  }
+  if(tomorrow===eventDay)done.reminders=(await sendMany(sql,await waiting(sql,'reminder_sent_at'),'reminder_sent_at',r=>eventReminderMail(r,link))).sent;
+  else if(link)done.links=(await sendJoinLinks(sql,link)).sent;
+  return done;
 }
 
 /** Runs notify work after the response without letting a mail problem reach the customer. */

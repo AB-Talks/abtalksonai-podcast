@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ABTalksOnAI//Event//EN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ai-leaders-roundtable-2027@abtalks.in
+DTSTAMP:20261231T000000Z
+DTSTART:20270130T140000Z
+DTEND:20270130T160000Z
+SUMMARY:AI Leaders’ Roundtable Discussion
+DESCRIPTION:Online\, on Zoom. We email the link to everyone who registered.
+LOCATION:Zoom
+URL:https://www.abtalks.in/event
+END:VEVENT
+END:VCALENDAR

@@ -180,6 +180,7 @@ button.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
       <button role="tab" data-tab="g" type="button">Guest suggestions <b id="cntG">0</b></button>
       <button role="tab" data-tab="j" type="button">Join Us <b id="cntJ">0</b></button>
       <button role="tab" data-tab="c" type="button">Campus <b id="cntC">0</b></button>
+      <button role="tab" data-tab="e" type="button">Event <b id="cntE">0</b></button>
       <button role="tab" data-tab="f" type="button">Offer</button>
     </nav>
   </div></div>
@@ -288,6 +289,32 @@ button.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
       <div class="list" id="cList"></div>
     </section>
 
+    <!-- Event registrations -->
+    <section data-panel="e" hidden>
+      <div class="head"><div><h1>Event registrations</h1><p id="eWhat"></p></div><a class="btn sm" href="/event" target="_blank" rel="noopener">View on website ↗</a></div>
+      <div class="tiles t3">
+        <div class="tile"><small>Registered</small><strong id="eReg">0</strong><em id="eDay"></em></div>
+        <div class="tile" id="eConfTile"><small>Confirmation not sent</small><strong id="eConf">0</strong><em>Retried every day at 6 PM</em></div>
+        <div class="tile"><small>Zoom link emailed</small><strong id="eSent">0</strong><em>Goes out on the day at 6 PM</em></div>
+      </div>
+      <form class="panel offer-form" id="eForm" style="margin-bottom:22px">
+        <label class="switch"><input type="checkbox" id="eOpen"> Registration is open</label>
+        <label><span class="k">Zoom link</span><input id="eLink" type="url" inputmode="url" maxlength="1000" placeholder="https://us06web.zoom.us/j/…" autocomplete="off"></label>
+        <p class="sub" style="margin:0">Once saved, the link is in every new confirmation and in the reminder at 6 PM the day before. Everyone also gets it at 6 PM on the day.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" id="eSave" type="submit" disabled>Save</button><button class="btn" id="eSend" type="button" disabled>Email the link now</button></div>
+        <p class="msg" id="eMsg" role="status"></p>
+      </form>
+      <div class="tools">
+        <select id="eStatus" aria-label="Status"><option value="">All statuses</option><option>registered</option><option>cancelled</option></select>
+        <input id="eSearch" type="search" placeholder="Search name, email, phone, company" aria-label="Search registrations">
+        <span class="spacer"></span>
+        <button class="btn sm" id="eCsv" type="button">Download CSV</button>
+        <button class="btn sm" id="eRefresh" type="button">Refresh</button>
+      </div>
+      <p class="count" id="eCount"></p>
+      <div class="list" id="eList"></div>
+    </section>
+
     <!-- Studio page offer -->
     <section data-panel="f" hidden>
       <div class="head"><div><h1>Offer</h1><p>Shown on the Studio page, in the popup and above the packages.</p></div><a class="btn sm" href="/studio/index.html#packages" target="_blank" rel="noopener">View on website ↗</a></div>
@@ -324,7 +351,7 @@ const ROOM={"set-1":"Set One","set-2":"Set Two","office":"Office"};
 const ROOMC={"set-1":"var(--s1)","set-2":"var(--s2)","office":"var(--of)"};
 const roomTag=r=>`<span class="room"><i style="background:${ROOMC[r]||"var(--dim)"}"></i>${esc(ROOM[r]||r)}</span>`;
 const OPEN=9,CLOSE=22;
-let calRows=[],requests=[],email="",bookings=[],guests=[],joins=[],campus=[],bStats=null,upcoming=[],calStart="",calSel="";
+let calRows=[],requests=[],email="",bookings=[],guests=[],joins=[],campus=[],regs=[],eventNow=null,bStats=null,upcoming=[],calStart="",calSel="";
 
 /* ---------- helpers ---------- */
 let toastT;
@@ -368,7 +395,7 @@ $("back").onclick=()=>{$("codeForm").hidden=true;$("emailForm").hidden=false;msg
 $("logout").onclick=async()=>{await fetch("/api/admin/session",{method:"DELETE"});showLogin()};
 
 /* ---------- tabs ---------- */
-const TABS=["o","r","b","k","g","j","c","f"];
+const TABS=["o","r","b","k","g","j","c","e","f"];
 function tab(which){
   if(!TABS.includes(which))which="o";
   document.querySelectorAll(".tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===which));
@@ -419,7 +446,7 @@ async function loadOverview(){
   try{const d=await api("/api/admin/bookings?view=upcoming");upcoming=d.bookings;bStats=d.stats}catch{}
   drawOverview();
 }
-$("oRefresh").onclick=()=>{loadOverview();loadRequests();loadGuests();loadJoin();loadCampus()};
+$("oRefresh").onclick=()=>{loadOverview();loadRequests();loadGuests();loadJoin();loadCampus();loadEvent()};
 
 /* ---------- bookings ---------- */
 async function loadBookings(){
@@ -618,6 +645,61 @@ $("gCsv").onclick=()=>csv("guest-suggestions",[["Received",g=>stamp(g.created_at
 $("jCsv").onclick=()=>csv("join-us",[["Received",r=>stamp(r.created_at)],["Name",r=>r.name],["LinkedIn",r=>r.linkedin],["Phone",r=>(r.dial+r.phone).replace(/[^+\d]/g,"")],["Location",r=>r.location],["Available dates",r=>(r.dates||[]).join(" ")],["Mode",r=>r.mode],["Status",r=>r.status],["Team note",r=>r.admin_note]],visibleJoins());
 $("cCsv").onclick=()=>csv("campus-enquiries",[["Received",r=>stamp(r.created_at)],["Institute",r=>r.institute],["Name",r=>r.name],["Phone",r=>(r.dial+r.phone).replace(/[^+\d]/g,"")],["Preferred date",r=>r.preferred_date],["Mode",r=>r.mode],["Status",r=>r.status],["Team note",r=>r.admin_note]],visibleCampus());
 
+/* ---------- event registrations ---------- */
+const eventMsg=(t,err)=>{$("eMsg").textContent=t;$("eMsg").classList.toggle("err",!!err)};
+const savedLink=()=>eventNow?.settings.join_url||"";
+function drawEventTop(){
+  const {event:ev,stats:s,can_send}=eventNow;
+  $("eWhat").textContent=`${ev.name}, ${day(ev.starts_at)}, ${time(ev.starts_at)} to ${time(ev.ends_at)} IST`;
+  $("eReg").textContent=s.registered;$("eDay").textContent=s.last_day+" in the last 24 hours";
+  $("eConf").textContent=s.unconfirmed;$("eConfTile").classList.toggle("alert",s.unconfirmed>0);
+  $("eSent").textContent=s.link_sent;setCount("cntE",s.registered);
+  $("eSend").disabled=!(can_send&&savedLink()&&s.registered>s.link_sent);
+  $("eSend").title=can_send?"":"Available on the day of the event";
+}
+async function loadEvent(keepForm){
+  $("eList").innerHTML='<p class="empty">Loading…</p>';
+  try{eventNow=await api("/api/admin/event");regs=eventNow.registrations;drawEventTop();drawEvent();
+    if(keepForm!==true){$("eOpen").checked=eventNow.settings.open;$("eLink").value=savedLink();$("eSave").disabled=false;eventMsg("")}
+  }catch(err){$("eList").innerHTML='<p class="empty">'+esc(err.message)+"</p>"}
+}
+const visibleRegs=()=>{const q=$("eSearch").value.trim().toLowerCase(),st=$("eStatus").value;return regs.filter(r=>(!st||r.status===st)&&(!q||[r.name,r.email,r.phone,r.organization,r.category].join(" ").toLowerCase().includes(q)))};
+function drawEvent(){
+  const list=visibleRegs();countLine("eCount",list.length,regs.length,"registration","registrations");
+  if(!list.length){$("eList").innerHTML='<p class="empty">No registrations here yet.</p>';return}
+  $("eList").innerHTML=list.map(r=>`<article class="row ${r.status==="registered"?"c-good":"c-off"}" data-id="${r.id}">
+      <div><span class="k">Name</span><span class="main">${esc(r.name)}</span><br><span class="sub">${esc(r.category)}</span></div>
+      <div><span class="k">Contact</span><a href="mailto:${esc(r.email)}">${esc(r.email)}</a><br>${telLink(r.dial,r.phone)}</div>
+      <div><span class="k">Work and country</span>${esc([r.designation,r.organization,r.country].filter(Boolean).join(", ")||"Not given")}<br><span class="sub" style="font-size:12px">Received ${esc(stamp(r.created_at))}${r.confirmation_sent_at?" · confirmed by email":" · confirmation not sent"}${r.join_sent_at?" · link sent":""}</span></div>
+      <div class="acts">${statusSelect(["registered","cancelled"],r.status)}${noteBox(r.admin_note)}</div>
+    </article>`).join("");
+}
+$("eList").addEventListener("change",async e=>{
+  const row=e.target.closest(".row"),act=e.target.dataset.act;if(!row||!act)return;
+  const body={id:row.dataset.id};if(act==="status")body.status=e.target.value;else body.admin_note=e.target.value;
+  try{const d=await api("/api/admin/event",{method:"PATCH",body:JSON.stringify(body)});const i=regs.findIndex(x=>x.id===body.id);if(i>=0)regs[i]=d.registration;
+    toast("Saved");if(act==="status")loadEvent(true)}catch(err){toast(err.message,true)}
+});
+$("eForm").onsubmit=async e=>{
+  e.preventDefault();const link=$("eLink").value.trim();
+  if(savedLink()&&link!==savedLink()&&eventNow.stats.link_sent&&!confirm(link?"People already have the old link. Save the new one? They will need to be emailed again.":"Remove the Zoom link? People already have it."))return;
+  $("eSave").disabled=true;eventMsg("Saving…");
+  try{const d=await api("/api/admin/event",{method:"PUT",body:JSON.stringify({open:$("eOpen").checked,join_url:link})});
+    eventNow.settings=d.settings;$("eLink").value=savedLink();await loadEvent(true);
+    eventMsg(`Saved. Registration is ${d.settings.open?"open":"closed"}${savedLink()?"":", and the Zoom link is still missing"}.`);toast("Saved");
+  }catch(err){eventMsg(err.message,true)}finally{$("eSave").disabled=false}
+};
+$("eSend").onclick=async()=>{
+  const n=eventNow.stats.registered-eventNow.stats.link_sent;
+  if($("eLink").value.trim()!==savedLink())return eventMsg("Save the new link first.",true);
+  if(!confirm(`Email the Zoom link to ${n} ${n===1?"person":"people"} now?`))return;
+  $("eSend").disabled=true;eventMsg("Sending…");
+  try{const d=await api("/api/admin/event",{method:"POST"});await loadEvent(true);eventMsg(`Sent to ${d.sent}.${d.left?` ${d.left} not sent: press the button again.`:""}`,d.left>0)}
+  catch(err){eventMsg(err.message,true);loadEvent(true)}
+};
+$("eStatus").onchange=drawEvent;$("eSearch").oninput=drawEvent;$("eRefresh").onclick=()=>loadEvent(true);
+$("eCsv").onclick=()=>csv("event-registrations",[["Received",r=>stamp(r.created_at)],["Name",r=>r.name],["Email",r=>r.email],["Phone",r=>(r.dial+r.phone).replace(/[^+\d]/g,"")],["Category",r=>r.category],["Company or college",r=>r.organization],["Role",r=>r.designation],["Country",r=>r.country],["Status",r=>r.status],["Confirmation sent",r=>r.confirmation_sent_at?"yes":""],["Zoom link sent",r=>r.join_sent_at?"yes":""],["Team note",r=>r.admin_note]],visibleRegs());
+
 /* ---------- Studio page offer ---------- */
 const offerMsg=(t,err)=>{$("fMsg").textContent=t;$("fMsg").classList.toggle("err",!!err)};
 function drawOffer(){
@@ -644,7 +726,7 @@ function start(who){
   $("hello").textContent="Good "+(istHour(Date.now())<12?"morning":istHour(Date.now())<17?"afternoon":"evening");
   let t="o";try{t=localStorage.getItem("abtAdminTab")||"o"}catch{}
   if(!TABS.includes(t))t="o";
-  tab(t);loadRequests();loadBookings();loadGuests();loadJoin();loadCampus();loadOffer();
+  tab(t);loadRequests();loadBookings();loadGuests();loadJoin();loadCampus();loadEvent();loadOffer();
 }
 fetch("/api/admin/session",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>d?start(d.email):showLogin()).catch(showLogin);
 }
