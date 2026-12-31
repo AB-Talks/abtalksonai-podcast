@@ -8,8 +8,8 @@ export const routes=[
  {path:'/meet-anil',label:'Meet Anil'},
  {path:'/campus',label:'Campus'},
 ] as const;
-/** The event website is its own project, with its own registration and super admin. vercel.json sends /event there too. */
-export const eventSite='https://beyond.bigbets.ai/';
+/** ABTalks' own event page (public/event). Registration is on beyond.bigbets.ai, a separate project that the page links to. */
+export const eventSite='/event';
 export type RoutePath=typeof routes[number]['path']|'/editorial';
 
 // Links from the single-page version of the site keep working.

@@ -4,17 +4,16 @@
   "outputDirectory": "dist",
   "redirects": [
     {
-      "source": "/event",
-      "destination": "https://beyond.bigbets.ai/",
-      "permanent": false
-    },
-    {
       "source": "/event/admin",
       "destination": "https://beyond.bigbets.ai/admin",
       "permanent": false
     }
   ],
   "rewrites": [
+    {
+      "source": "/event",
+      "destination": "/event/index.html"
+    },
     {
       "source": "/terms",
       "destination": "/terms/index.html"
