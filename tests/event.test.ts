@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 const {EVENT,CATEGORIES,eventOver,normaliseRegistration,validateRegistration,joinUrlFrom}=await import('../src/event-rules.js');
 const {guestFrom,startupFrom}=await import('../src/event-content-rules.js');
-const {isSuperAdmin}=await import('../server/admin.js');
 const {passCookie,passFrom}=await import('../server/event-pass.js');
 const {sessionToken}=await import('../server/admin.js');
 const {eventConfirmedMail,eventReminderMail,eventJoinMail,teamLinkMissingMail}=await import('../server/mail.js');
@@ -101,9 +100,11 @@ test('a password is stored only as a salted hash and must match',async()=>{
   assert.ok(passwordError('short'));assert.equal(passwordError('long enough'),'');
 });
 
-test('only emails named as super admin are one',()=>{
-  const env={SUPER_ADMIN_EMAILS:' Boss@Example.com '};
-  assert.ok(isSuperAdmin('boss@example.com',env));assert.ok(!isSuperAdmin('team@example.com',env));assert.ok(!isSuperAdmin('boss@example.com',{}));
+test('every admin can edit the event page, and nobody signed out can',async()=>{
+  const {GET}=await import('../api/admin/content.ts');
+  const r=await GET(new Request('https://x.test/api/admin/content'));assert.equal(r.status,401);
+  const admin=readFileSync(new URL('../public/admin/index.html',import.meta.url),'utf8');
+  assert.ok(admin.includes('<button role="tab" data-tab="p" type="button">Event page</button>'));
 });
 
 test('the event page uses the website type sizes',()=>{

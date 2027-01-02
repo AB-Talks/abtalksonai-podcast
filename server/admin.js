@@ -10,13 +10,6 @@ export const MAX_ATTEMPTS=5;
 export function adminEmails(env=process.env){
   return (env.ADMIN_EMAILS||'').split(',').map(e=>e.trim().toLowerCase()).filter(Boolean);
 }
-/** Super admins (SUPER_ADMIN_EMAILS, each also listed in ADMIN_EMAILS) edit the event page and the Zoom link. */
-export function superAdminEmails(env=process.env){
-  return (env.SUPER_ADMIN_EMAILS||'').split(',').map(e=>e.trim().toLowerCase()).filter(Boolean);
-}
-export function isSuperAdmin(email,env=process.env){
-  return superAdminEmails(env).includes(String(email).trim().toLowerCase());
-}
 export function isAdminEmail(email,env=process.env){
   return adminEmails(env).includes(String(email??'').trim().toLowerCase());
 }

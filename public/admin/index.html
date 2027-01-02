@@ -182,7 +182,7 @@ button.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
       <button role="tab" data-tab="c" type="button">Campus <b id="cntC">0</b></button>
       <button role="tab" data-tab="e" type="button">Event <b id="cntE">0</b></button>
       <button role="tab" data-tab="f" type="button">Offer</button>
-      <button role="tab" data-tab="p" type="button" id="pTab" hidden>Event page</button>
+      <button role="tab" data-tab="p" type="button">Event page</button>
     </nav>
   </div></div>
 
@@ -316,7 +316,7 @@ button.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
       <div class="list" id="eList"></div>
     </section>
 
-    <!-- Super admin: guests and startups on /event -->
+    <!-- Guests and startups on /event -->
     <section data-panel="p" hidden>
       <div class="head"><div><h1>Event page</h1><p>Guests and Startups Fair on the event page. Lower order numbers show first.</p></div><a class="btn sm" href="/event" target="_blank" rel="noopener">View on website ↗</a></div>
       <form class="panel offer-form" id="pgForm" style="margin-bottom:12px">
@@ -726,7 +726,7 @@ $("eSend").onclick=async()=>{
 $("eStatus").onchange=drawEvent;$("eSearch").oninput=drawEvent;$("eRefresh").onclick=()=>loadEvent(true);
 $("eCsv").onclick=()=>csv("event-registrations",[["Received",r=>stamp(r.created_at)],["Name",r=>r.name],["Email",r=>r.email],["Phone",r=>(r.dial+r.phone).replace(/[^+\d]/g,"")],["Category",r=>r.category],["Company or college",r=>r.organization],["Role",r=>r.designation],["Country",r=>r.country],["Status",r=>r.status],["Confirmation sent",r=>r.confirmation_sent_at?"yes":""],["Zoom link sent",r=>r.join_sent_at?"yes":""],["Team note",r=>r.admin_note]],visibleRegs());
 
-/* ---------- event page (super admin) ---------- */
+/* ---------- event page ---------- */
 let pageData={guests:[],startups:[]};
 const PAGE={guest:{form:"pgForm",list:"pgList",key:"guests",fields:["name","role","company","linkedin","country","position"],line:g=>[g.role,g.company,g.country].filter(Boolean).join(", ")},
   startup:{form:"psForm",list:"psList",key:"startups",fields:["name","domain","description","video","position"],line:x=>x.domain}};
@@ -736,8 +736,7 @@ function drawPage(){
   }
 }
 async function loadPage(){
-  try{const d=await api("/api/admin/session");$("pTab").hidden=!d.super;if(!d.super)return;pageData=await api("/api/admin/content");drawPage()}
-  catch(err){if(!$("pTab").hidden)toast(err.message,true)}
+  try{pageData=await api("/api/admin/content");drawPage()}catch(err){toast(err.message,true)}
 }
 /** A centre square of the chosen picture, small enough to store. */
 async function shrink(file){

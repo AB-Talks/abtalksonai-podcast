@@ -72,7 +72,7 @@ const devEvent:Plugin={name:'dev-event',apply:'serve',configureServer(server){
     });
   });
 }};
-// Local development only: what the demo super admin saves. Empty again when the server restarts.
+// Local development only: what the demo admin saves. Empty again when the server restarts.
 // the demo guest list starts with the guests written in the page, as the real one does (migration 008)
 const unescape=(t:string)=>t.replace(/&amp;/g,'&');
 const pageGuests=[...readFileSync(fileURLToPath(new URL('./public/event/index.html',import.meta.url)),'utf8')
@@ -111,7 +111,7 @@ const devOffer:Plugin={name:'dev-offer',apply:'serve',configureServer(server){
     if(path==='/api/studio/offer')return send(200,offer.enabled?offer:{enabled:false,text:''});
     if(!path.startsWith('/api/admin/'))return next();
     if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress??''))return send(403,{error:'The demo admin only works on this computer.'});
-    if(path==='/api/admin/session')return send(200,{email:'local-demo',super:true});
+    if(path==='/api/admin/session')return send(200,{email:'local-demo'});
     if(path==='/api/admin/content'){
       if(req.method==='GET')return send(200,demo);
       let text='';

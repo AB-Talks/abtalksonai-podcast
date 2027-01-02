@@ -1,20 +1,18 @@
-// Super admin only: the guests and Startups Fair cards on /event.
+// Any admin: the guests and Startups Fair cards on /event.
 // GET: everything. PUT {kind, id?, ...fields}: add or change one. DELETE {kind, id}: remove one.
 import {db,json} from '../../server/studio.js';
-import {adminFrom,isSuperAdmin} from '../../server/admin.js';
+import {adminFrom} from '../../server/admin.js';
 import {guestFrom,startupFrom} from '../../src/event-content-rules.js';
 import {EVENT} from '../../src/event-rules.js';
 
-function superFrom(request:Request){
+function signedIn(request:Request){
   const email=adminFrom(request);
-  if(!email)return {refused:json({error:'Not signed in.'},401)};
-  if(!isSuperAdmin(email))return {refused:json({error:'Only a super admin can change the event page.'},403)};
-  return {email};
+  return email?{email}:{refused:json({error:'Not signed in.'},401)};
 }
 const bodyOf=async(request:Request)=>{try{return await request.json() as any}catch{return null}};
 
 export async function GET(request:Request){
-  const {refused}=superFrom(request);if(refused)return refused;
+  const {refused}=signedIn(request);if(refused)return refused;
   const sql=db();
   const guests=await sql`select * from event_guests where event=${EVENT.id} order by position, name`;
   const startups=await sql`select * from event_startups where event=${EVENT.id} order by position, name`;
@@ -22,7 +20,7 @@ export async function GET(request:Request){
 }
 
 export async function PUT(request:Request){
-  const {email,refused}=superFrom(request);if(refused)return refused;
+  const {email,refused}=signedIn(request);if(refused)return refused;
   const body=await bodyOf(request);
   if(body?.kind!=='guest'&&body?.kind!=='startup')return json({error:'Bad request.'},400);
   const checked=body.kind==='guest'?guestFrom(body):startupFrom(body);
@@ -35,16 +33,16 @@ export async function PUT(request:Request){
   else [row]=id
     ?await sql`update event_startups set name=${x.name}, domain=${x.domain}, description=${x.description}, video=${x.video}, position=${x.position}, updated_by=${email}, updated_at=now() where id=${id} and event=${EVENT.id} returning id`
     :await sql`insert into event_startups (event, name, domain, description, video, position, updated_by) values (${EVENT.id}, ${x.name}, ${x.domain}, ${x.description}, ${x.video}, ${x.position}, ${email}) returning id`;
-  console.log('super admin saved',body.kind,row?.id,email);
+  console.log('admin saved',body.kind,row?.id,email);
   return row?json({id:row.id}):json({error:'Not found.'},404);
 }
 
 export async function DELETE(request:Request){
-  const {email,refused}=superFrom(request);if(refused)return refused;
+  const {email,refused}=signedIn(request);if(refused)return refused;
   const body=await bodyOf(request),id=String(body?.id??''),sql=db();
   if(!id||(body.kind!=='guest'&&body.kind!=='startup'))return json({error:'Bad request.'},400);
   if(body.kind==='guest')await sql`delete from event_guests where id=${id} and event=${EVENT.id}`;
   else await sql`delete from event_startups where id=${id} and event=${EVENT.id}`;
-  console.log('super admin removed',body.kind,id,email);
+  console.log('admin removed',body.kind,id,email);
   return json({ok:true});
 }

@@ -2,7 +2,7 @@
 // PATCH {id, status?, admin_note?}: one registration.  PUT {open, join_url}: settings.
 // POST: email the join link now to everyone who has not had it, on the day of the event.
 import {db,json,indiaDate} from '../../server/studio.js';
-import {adminFrom,isSuperAdmin,superAdminEmails} from '../../server/admin.js';
+import {adminFrom} from '../../server/admin.js';
 import {sendJoinLinks} from '../../server/notify.js';
 import {EVENT,eventOver,joinUrlFrom} from '../../src/event-rules.js';
 
@@ -51,8 +51,6 @@ export async function PUT(request:Request){
   if(typeof body.open!=='boolean')return json({error:'Bad request.'},400);
   const sql=db();
   const before=await settingsOf(sql);
-  // Once super admins are named, only they may change the Zoom link. Others can still open or close registration.
-  if((before.join_url??null)!==link.url&&superAdminEmails().length&&!isSuperAdmin(admin))return json({error:'Only a super admin can change the Zoom link.'},403);
   await sql`insert into event_settings (event, open, join_url, updated_by) values (${EVENT.id}, ${body.open}, ${link.url}, ${admin})
     on conflict (event) do update set open=excluded.open, join_url=excluded.join_url, updated_by=excluded.updated_by, updated_at=now()`;
   // A changed link has to reach the people who already got the old one.
