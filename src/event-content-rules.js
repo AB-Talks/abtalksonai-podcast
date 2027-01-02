@@ -1,4 +1,4 @@
-// What a super admin may save for the /event page. Used by api/admin/content.ts and the local demo.
+// What an admin may save for the /event page. Used by api/admin/content.ts and the local demo.
 export const VIDEO_SECONDS=300; // startup videos play for at most 5 minutes
 export const PHOTO_LIMIT=400_000; // characters of an uploaded picture; /admin shrinks it well below this
 /** Where a guest can be from; the globe knows where each one is (public/event/globe-dash.js). */

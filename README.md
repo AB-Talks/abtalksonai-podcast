@@ -65,7 +65,7 @@ People get a confirmation at once, a reminder at 6 PM India time the day before,
 
 The screen on `/event` asks `/api/event/join` for the Zoom link. Registering sets a signed cookie (`server/event-pass.js`, signed with `ADMIN_SESSION_SECRET`), and only a browser holding one for an active registration gets the link. On another device, registering again with the same email adds the cookie there. The screen picture, with the date and time drawn into it, is `public/event/screen.webp`.
 
-Super admins (`SUPER_ADMIN_EMAILS`, each also in `ADMIN_EMAILS`) get an "Event page" tab in `/admin` to edit guests, pictures and Startups Fair cards, and only they can change the Zoom link. Likes are saved in `event_startup_likes` (one per browser per company). Run `db/migrations/007_event_startup_likes.sql` and `008_event_page_content.sql` with `scripts/migrate.mjs` before this goes live. Startup videos are YouTube links and play for at most 5 minutes. Registering sets a password (email is the username) and `/api/event/login` signs in; run `db/migrations/009_event_login.sql` before this goes live.
+Everyone in `ADMIN_EMAILS` gets an "Event page" tab in `/admin` to edit guests, pictures and Startups Fair cards, and can change the Zoom link. Likes are saved in `event_startup_likes` (one per browser per company). Run `db/migrations/007_event_startup_likes.sql` and `008_event_page_content.sql` with `scripts/migrate.mjs` before this goes live. Startup videos are YouTube links and play for at most 5 minutes. Registering sets a password (email is the username) and `/api/event/login` signs in; run `db/migrations/009_event_login.sql` before this goes live.
 
 ### Admin and automatic emails
 
