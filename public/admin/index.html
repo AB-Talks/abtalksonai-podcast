@@ -182,6 +182,7 @@ button.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
       <button role="tab" data-tab="c" type="button">Campus <b id="cntC">0</b></button>
       <button role="tab" data-tab="e" type="button">Event <b id="cntE">0</b></button>
       <button role="tab" data-tab="f" type="button">Offer</button>
+      <button role="tab" data-tab="p" type="button" id="pTab" hidden>Event page</button>
     </nav>
   </div></div>
 
@@ -315,6 +316,31 @@ button.tile:hover{border-color:var(--gold);transform:translateY(-1px)}
       <div class="list" id="eList"></div>
     </section>
 
+    <!-- Super admin: guests and startups on /event -->
+    <section data-panel="p" hidden>
+      <div class="head"><div><h1>Event page</h1><p>Guests and Startups Fair on the event page. Lower order numbers show first.</p></div><a class="btn sm" href="/event" target="_blank" rel="noopener">View on website ↗</a></div>
+      <form class="panel offer-form" id="pgForm" style="margin-bottom:12px">
+        <label><span class="k">Guest name</span><input name="name" maxlength="80" required></label>
+        <label><span class="k">Role</span><input name="role" maxlength="100"></label>
+        <label><span class="k">Company</span><input name="company" maxlength="100"></label>
+        <label><span class="k">LinkedIn address</span><input name="linkedin" type="url" maxlength="200" placeholder="https://www.linkedin.com/in/…"></label>
+        <label><span class="k">Country (shown on the globe)</span><select name="country"><option value="">Not shown</option><option>India</option><option>USA</option><option>Dubai</option><option>UK</option><option>Canada</option><option>Germany</option><option>Singapore</option><option>Australia</option><option>Israel</option></select></label>
+        <label><span class="k">Picture (cropped to a square)</span><input name="file" type="file" accept="image/*"></label>
+        <label><span class="k">Order</span><input name="position" type="number" min="0" max="9999" value="100"></label>
+        <div style="display:flex;gap:8px"><button class="btn solid" type="submit">Save guest</button><button class="btn" type="reset">Clear</button></div>
+      </form>
+      <div class="list" id="pgList" style="margin-bottom:28px"></div>
+      <form class="panel offer-form" id="psForm" style="margin-bottom:12px">
+        <label><span class="k">Business name</span><input name="name" maxlength="80" required></label>
+        <label><span class="k">Domain</span><input name="domain" maxlength="80" placeholder="Healthcare, Education, Fintech…" required></label>
+        <label><span class="k">Description</span><textarea name="description" rows="3" maxlength="300" required></textarea></label>
+        <label><span class="k">YouTube video (only the first 5 minutes play)</span><input name="video" type="url" maxlength="300" placeholder="https://youtu.be/…"></label>
+        <label><span class="k">Order</span><input name="position" type="number" min="0" max="9999" value="100"></label>
+        <div style="display:flex;gap:8px"><button class="btn solid" type="submit">Save startup</button><button class="btn" type="reset">Clear</button></div>
+      </form>
+      <div class="list" id="psList"></div>
+    </section>
+
     <!-- Studio page offer -->
     <section data-panel="f" hidden>
       <div class="head"><div><h1>Offer</h1><p>Shown on the Studio page, in the popup and above the packages.</p></div><a class="btn sm" href="/studio/index.html#packages" target="_blank" rel="noopener">View on website ↗</a></div>
@@ -395,7 +421,7 @@ $("back").onclick=()=>{$("codeForm").hidden=true;$("emailForm").hidden=false;msg
 $("logout").onclick=async()=>{await fetch("/api/admin/session",{method:"DELETE"});showLogin()};
 
 /* ---------- tabs ---------- */
-const TABS=["o","r","b","k","g","j","c","e","f"];
+const TABS=["o","r","b","k","g","j","c","e","f","p"];
 function tab(which){
   if(!TABS.includes(which))which="o";
   document.querySelectorAll(".tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===which));
@@ -446,7 +472,7 @@ async function loadOverview(){
   try{const d=await api("/api/admin/bookings?view=upcoming");upcoming=d.bookings;bStats=d.stats}catch{}
   drawOverview();
 }
-$("oRefresh").onclick=()=>{loadOverview();loadRequests();loadGuests();loadJoin();loadCampus();loadEvent()};
+$("oRefresh").onclick=()=>{loadOverview();loadRequests();loadGuests();loadJoin();loadCampus();loadEvent();loadPage()};
 
 /* ---------- bookings ---------- */
 async function loadBookings(){
@@ -700,6 +726,46 @@ $("eSend").onclick=async()=>{
 $("eStatus").onchange=drawEvent;$("eSearch").oninput=drawEvent;$("eRefresh").onclick=()=>loadEvent(true);
 $("eCsv").onclick=()=>csv("event-registrations",[["Received",r=>stamp(r.created_at)],["Name",r=>r.name],["Email",r=>r.email],["Phone",r=>(r.dial+r.phone).replace(/[^+\d]/g,"")],["Category",r=>r.category],["Company or college",r=>r.organization],["Role",r=>r.designation],["Country",r=>r.country],["Status",r=>r.status],["Confirmation sent",r=>r.confirmation_sent_at?"yes":""],["Zoom link sent",r=>r.join_sent_at?"yes":""],["Team note",r=>r.admin_note]],visibleRegs());
 
+/* ---------- event page (super admin) ---------- */
+let pageData={guests:[],startups:[]};
+const PAGE={guest:{form:"pgForm",list:"pgList",key:"guests",fields:["name","role","company","linkedin","country","position"],line:g=>[g.role,g.company,g.country].filter(Boolean).join(", ")},
+  startup:{form:"psForm",list:"psList",key:"startups",fields:["name","domain","description","video","position"],line:x=>x.domain}};
+function drawPage(){
+  for(const kind in PAGE){const p=PAGE[kind],rows=pageData[p.key];
+    $(p.list).innerHTML=rows.length?rows.map(r=>`<article class="row" data-kind="${kind}" data-id="${esc(r.id)}"><div><span class="main">${esc(r.name)}</span><br><span class="sub">${esc(p.line(r))}</span></div><div class="sub">Order ${esc(r.position)}</div><div class="acts"><button class="btn sm" type="button" data-do="edit">Edit</button><button class="btn sm" type="button" data-do="remove">Remove</button></div></article>`).join(""):'<p class="empty">Nothing added yet.</p>';
+  }
+}
+async function loadPage(){
+  try{const d=await api("/api/admin/session");$("pTab").hidden=!d.super;if(!d.super)return;pageData=await api("/api/admin/content");drawPage()}
+  catch(err){if(!$("pTab").hidden)toast(err.message,true)}
+}
+/** A centre square of the chosen picture, small enough to store. */
+async function shrink(file){
+  const img=await createImageBitmap(file),side=Math.min(img.width,img.height),c=document.createElement("canvas");
+  c.width=c.height=Math.min(400,side);
+  c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,c.width,c.height);
+  return c.toDataURL("image/webp",.85);
+}
+for(const kind in PAGE){
+  const p=PAGE[kind],form=$(p.form);let editing=null;
+  form.addEventListener("reset",()=>{editing=null});
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();const b=form.querySelector("[type=submit]");b.disabled=true;
+    try{
+      const body={kind,id:editing?.id};p.fields.forEach(k=>body[k]=form.elements[k].value);
+      if(kind==="guest"){const f=form.elements.file.files[0];body.photo=f?await shrink(f):editing?.photo}
+      await api("/api/admin/content",{method:"PUT",body:JSON.stringify(body)});form.reset();await loadPage();toast("Saved");
+    }catch(err){toast(err.message,true)}finally{b.disabled=false}
+  });
+  $(p.list).addEventListener("click",async e=>{
+    const act=e.target.dataset.do,row=e.target.closest(".row");if(!act||!row)return;
+    const item=pageData[p.key].find(x=>x.id===row.dataset.id);
+    if(act==="edit"){form.reset();editing=item;p.fields.forEach(k=>form.elements[k].value=item[k]);form.scrollIntoView({block:"start"});return}
+    if(!confirm("Remove "+item.name+" from the event page?"))return;
+    try{await api("/api/admin/content",{method:"DELETE",body:JSON.stringify({kind,id:item.id})});await loadPage();toast("Removed")}catch(err){toast(err.message,true)}
+  });
+}
+
 /* ---------- Studio page offer ---------- */
 const offerMsg=(t,err)=>{$("fMsg").textContent=t;$("fMsg").classList.toggle("err",!!err)};
 function drawOffer(){
@@ -726,7 +792,7 @@ function start(who){
   $("hello").textContent="Good "+(istHour(Date.now())<12?"morning":istHour(Date.now())<17?"afternoon":"evening");
   let t="o";try{t=localStorage.getItem("abtAdminTab")||"o"}catch{}
   if(!TABS.includes(t))t="o";
-  tab(t);loadRequests();loadBookings();loadGuests();loadJoin();loadCampus();loadEvent();loadOffer();
+  tab(t);loadRequests();loadBookings();loadGuests();loadJoin();loadCampus();loadEvent();loadOffer();loadPage();
 }
 fetch("/api/admin/session",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>d?start(d.email):showLogin()).catch(showLogin);
 }

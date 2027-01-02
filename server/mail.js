@@ -227,8 +227,8 @@ export function eventConfirmedMail(r,joinUrl){
     subject:`You're registered: ${EVENT.name}`,
     html:layout("You're registered",p(`Hi ${esc(first)}, your place is saved. Here are the details:`)+rows(eventPairs())+
       (joinUrl?joinHtml(joinUrl):p(`<b>${linkLater}</b>`))+
-      p(`<a href="${esc(eventCalendarUrl())}" style="color:#8a6d3b">Add it to Google Calendar</a>`)+p(esc(askText))+helpHtml,EVENT_LOOK),
-    text:`Hi ${first}, your place is saved.\n\n${textRows(eventPairs())}\n\n${joinUrl?`Join on Zoom: ${joinUrl}`:linkLater}\n\nAdd it to Google Calendar: ${eventCalendarUrl()}\n\n${askText}\n\nQuestions: ${TEAM_REPLY_TO}`
+      p(`<a href="${esc(eventCalendarUrl())}" style="color:#8a6d3b">Add it to Google Calendar</a>`)+p(esc(askText))+p('To join from the website, log in at <a href="https://www.abtalks.in/event" style="color:#8a6d3b">abtalks.in/event</a> with this email and your password.')+helpHtml,EVENT_LOOK),
+    text:`Hi ${first}, your place is saved.\n\n${textRows(eventPairs())}\n\n${joinUrl?`Join on Zoom: ${joinUrl}`:linkLater}\n\nAdd it to Google Calendar: ${eventCalendarUrl()}\n\n${askText}\n\nTo join from the website, log in at https://www.abtalks.in/event with this email and your password.\n\nQuestions: ${TEAM_REPLY_TO}`
   };
 }
 
