@@ -30,7 +30,7 @@ export function validateRegistration(d){
  if(d.name.length<2||d.name.length>100||!hasLetter(d.name))errors.name='Enter your full name.';
  if(d.email.length>200||!/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z\d-]{2,}$/i.test(d.email))errors.email='Enter a valid email address.';
  const phone=phoneError(d.dial,d.phone,'mobile number');if(phone)errors.phone=phone;
- if(!CATEGORIES.includes(d.category))errors.category='Choose the option that fits you best.';
+ if(d.category&&!CATEGORIES.includes(d.category))errors.category='Choose the option that fits you best.';
  for(const k of /** @type {const} */(['organization','designation','country']))if(d[k].length>120)errors[k]='Use 120 characters or fewer.';
  return errors;
 }
@@ -40,4 +40,10 @@ export function joinUrlFrom(v){
  const s=clean(v);if(!s)return {url:null};
  try{const u=new URL(s);if(u.protocol==='https:'&&s.length<=1000&&u.hostname.includes('.'))return {url:u.href}}catch{ /* not a link */ }
  return {error:'Paste the full meeting link, starting with https://'};
+}
+
+/** The message for a password that cannot be used, or '' when it is fine. */
+export function passwordError(password){
+  const p=String(password??'');
+  return p.length<8?'Use at least 8 characters.':p.length>200?'Use 200 characters or fewer.':'';
 }
